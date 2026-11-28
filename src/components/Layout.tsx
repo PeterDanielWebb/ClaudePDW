@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth, useRole } from '../lib/auth'
 import type { Role } from '../lib/types'
+import InstallPrompt from './InstallPrompt'
 
 interface NavItem { to: string; label: string; roles: Role[] }
 
@@ -49,6 +50,7 @@ export default function Layout({ schoolName }: { schoolName: string }) {
         </nav>
       </aside>
       <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-8">
+        <InstallPrompt />
         <Outlet />
       </main>
     </div>

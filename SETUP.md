@@ -65,6 +65,19 @@ The app signs people in with an emailed link. Supabase's built-in email sender o
 - **Connect a free email sender**: create a free account at **resend.com** (3,000 emails/month), then in Supabase go to **Authentication → Emails → SMTP Settings** and enter the details Resend gives you. Or use your Google Workspace account's SMTP settings.
 - **Or turn on Google sign-in** (see "Optional: Sign in with Google" below), which sends no emails at all.
 
+### Add a sign-in code to the emails
+
+People who install the app on an iPhone home screen need to type a code instead of tapping the link, because iPhone keeps home-screen apps separate from Safari. In Supabase go to **Authentication → Emails → Templates** and, in **both** the **Magic Link** and **Confirm signup** templates, replace the message body with:
+
+```html
+<h2>Sign in to WorshipArts School</h2>
+<p><a href="{{ .ConfirmationURL }}">Tap here to sign in</a></p>
+<p>Or enter this code in the app: <strong style="font-size:20px;letter-spacing:3px">{{ .Token }}</strong></p>
+<p>This link and code expire in 1 hour. If you didn't ask to sign in, you can ignore this email.</p>
+```
+
+Click **Save** on each.
+
 ## 5. Sign in first (become the admin)
 
 1. Open your site and enter **your** email. Click the link in the email you receive.
@@ -120,6 +133,16 @@ Backups run every night and are kept for 90 days. To download one: **Actions →
 4. When the payment shows up in Zeffy, open the invoice and click **Mark paid** (record the date and how it was paid).
 
 The Invoices page shows what's outstanding, what's overdue, and what's been paid this year.
+
+### Installing on phones
+
+The app can be added to a phone's home screen so it opens full screen like a regular app. No app store is needed, and it updates automatically.
+
+- **iPhone / iPad:** open the site in **Safari** → tap **Share** → **Add to Home Screen**. When signing in from the installed app, type the **code** from the email rather than tapping the link.
+- **Android:** open the site in **Chrome** and tap **Install app** when prompted (or ⋮ menu → **Install app**).
+- **Computer:** in Chrome or Edge, click the install icon at the right end of the address bar.
+
+A banner on the app's pages explains this to students and staff the first time they visit. To replace the placeholder icon, put new images with the same names and sizes in `public/icons/`.
 
 ### Calendar
 

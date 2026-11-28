@@ -7,6 +7,17 @@ export default function Login() {
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [code, setCode] = useState('')
+
+  const verifyCode = async (e: FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' })
+    setBusy(false)
+    if (error) setError('That code didn\'t work. It may have expired, so request a new one.')
+    // On success, the auth listener picks up the new session and the app loads.
+  }
 
   const sendLink = async (e: FormEvent) => {
     e.preventDefault()
@@ -36,8 +47,18 @@ export default function Login() {
         <p className="mb-6 mt-1 text-sm text-stone-500">Students, teachers and interns sign in here.</p>
         <ErrorBox error={error} />
         {sent ? (
-          <div className="rounded-md bg-emerald-50 p-4 text-sm text-emerald-800">
-            Check <strong>{email}</strong> for a sign-in link. You can close this tab.
+          <div className="space-y-4">
+            <div className="rounded-md bg-emerald-50 p-4 text-sm text-emerald-800">
+              We emailed <strong>{email}</strong>. Tap the link in the email, or type the code from it below.
+            </div>
+            <form onSubmit={verifyCode} className="space-y-3">
+              <input className="input py-2 text-center text-lg tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code"
+                placeholder="123456" maxLength={10} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+              <button className="btn-primary w-full py-2" disabled={busy || code.length < 6}>{busy ? 'Checking…' : 'Sign in with code'}</button>
+            </form>
+            <button className="w-full text-xs text-stone-500 hover:text-indigo-700" onClick={() => { setSent(false); setCode('') }}>
+              Use a different email
+            </button>
           </div>
         ) : (
           <>

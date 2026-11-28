@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#4338ca"/>
+  <g fill="#ffffff">
+    <!-- music note -->
+    <path d="M318 112v178a50 50 0 1 1-24-43V158l-96 22v148a50 50 0 1 1-24-43V160z" opacity="0.22"/>
+    <text x="256" y="300" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="210" font-weight="700" letter-spacing="-6">WA</text>
+    <rect x="156" y="350" width="200" height="10" rx="5" opacity="0.85"/>
+  </g>
+</svg>
