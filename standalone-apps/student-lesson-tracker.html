@@ -104,7 +104,7 @@
   }
   .avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
   .avatar .initials{ font-family:'Orbitron',sans-serif; font-weight:700; font-size:20px; color: var(--cyan); text-shadow:0 0 8px currentColor; }
-  .avatar.lg{ width:240px; height:340px; border-width:3px; cursor:pointer; border-radius:14px; flex-direction:column; gap:6px; }
+  .avatar.lg{ width:312px; height:442px; border-width:3px; cursor:pointer; border-radius:14px; flex-direction:column; gap:6px; }
   .avatar.lg .initials{ font-size:48px; }
   .avatar.lg .add-hint{ font-size:9.5px; color: var(--muted); letter-spacing:1px; text-align:center; line-height:1.6; }
   .avatar.dash{ width:156px; height:156px; border-width:3px; }
@@ -212,7 +212,27 @@
     padding:10px 18px; border-radius:6px; cursor:pointer; transition: all .15s;
   }
   .bio-back-btn:hover{ background: var(--cyan); color:#04060a; box-shadow:0 0 10px var(--cyan); }
-  .bio-content{ max-width: 620px; margin: 30px auto 0; display:flex; flex-direction:column; align-items:center; gap:22px; }
+  .bio-content{ max-width: 980px; margin: 30px auto 0; display:flex; flex-direction:column; align-items:center; gap:22px; }
+
+  .bio-columns{ width:100%; display:flex; gap:32px; align-items:flex-start; }
+  .bio-col-left{ width:340px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:18px; }
+  .bio-col-right{ flex:1; min-width:0; display:flex; flex-direction:column; gap:22px; }
+  @media (max-width: 800px){
+    .bio-columns{ flex-direction:column; align-items:center; }
+    .bio-col-left{ width:100%; }
+  }
+
+  .bio-edit-btn{
+    background:#081018; border:1px solid var(--gold); color: var(--gold);
+    font-family:'Orbitron',sans-serif; font-size:10.5px; font-weight:700; padding:9px 18px;
+    border-radius:4px; cursor:pointer; letter-spacing:1px; transition: all .15s;
+  }
+  .bio-edit-btn:hover{ background: var(--gold); color:#04060a; box-shadow:0 0 10px var(--gold); }
+
+  .bio-info-list{ width:100%; display:flex; flex-direction:column; gap:10px; }
+  .bio-info-row{ display:flex; justify-content:space-between; gap:10px; border-bottom:1px solid var(--line); padding-bottom:8px; }
+  .bio-info-row .k{ font-size:9.5px; color: var(--muted); letter-spacing:1.5px; }
+  .bio-info-row .v{ font-size:12px; color: var(--text); letter-spacing:0.5px; text-align:right; }
 
   .bio-photo-wrap{ position:relative; }
   .bio-change-tag{
@@ -266,7 +286,7 @@
   .bio-delete-btn:hover{ background: var(--danger); color:#04060a; box-shadow:0 0 10px var(--danger); }
 
   /* ===== BIO: TOP ACTION BUTTONS ===== */
-  .bio-top-actions{ width:100%; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px; }
+  .bio-top-actions{ width:100%; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-start; margin-top:4px; }
   .bio-top-btn{
     background:#081018; border:1px solid var(--cyan); color: var(--cyan);
     font-family:'Orbitron',sans-serif; font-size:11px; font-weight:700; padding:11px 16px;
@@ -417,7 +437,7 @@
 
   @media (max-width: 560px){
     .bio-content{ max-width: 100%; }
-    .avatar.lg{ width:190px; height:270px; }
+    .avatar.lg{ width:247px; height:351px; }
   }
 </style>
 </head>
@@ -481,86 +501,77 @@
 <div class="bio-page" id="view-bio" style="display:none;">
   <button class="bio-back-btn" id="bioBackBtn">⟵ BACK</button>
   <div class="bio-content">
-    <div class="bio-top-actions">
-      <button class="bio-top-btn" id="bioEmailBtn">📧 EMAIL REPORT</button>
-      <button class="bio-top-btn" id="bioPracticeBtn">📋 PRACTICE REPORT</button>
-    </div>
-
-    <div class="bio-photo-wrap">
-      <div class="avatar lg" id="bioAvatar"></div>
-    </div>
-    <input type="file" accept="image/*" id="bioPhotoInput" style="display:none;">
-
     <input type="text" class="bio-name-input" id="bioNameInput" placeholder="STUDENT NAME">
 
-    <div class="bio-fields">
-      <div class="bio-field-group">
-        <div class="bio-field-label">INSTRUMENT</div>
-        <div class="bio-select-row">
-          <select class="bio-select" id="bioInstrumentSelect"></select>
-          <button class="bio-add-btn" id="bioInstrumentAddBtn">+ ADD</button>
+    <div class="bio-columns">
+      <div class="bio-col-left">
+        <div class="bio-photo-wrap">
+          <div class="avatar lg" id="bioAvatar"></div>
         </div>
-        <div class="bio-add-inline" id="bioInstrumentAddInline">
-          <input type="text" id="bioInstrumentAddInput" placeholder="NEW INSTRUMENT NAME">
-          <button id="bioInstrumentAddConfirm">ADD</button>
+        <input type="file" accept="image/*" id="bioPhotoInput" style="display:none;">
+
+        <button class="bio-edit-btn" id="bioEditDetailsBtn">✎ EDIT DETAILS</button>
+
+        <div class="bio-info-list">
+          <div class="bio-info-row"><span class="k">INSTRUMENT</span><span class="v" id="bioInfoInstrument">—</span></div>
+          <div class="bio-info-row"><span class="k">AGE</span><span class="v" id="bioInfoAge">—</span></div>
+          <div class="bio-info-row"><span class="k">BIRTHDAY</span><span class="v" id="bioInfoBirthday">—</span></div>
+          <div class="bio-info-row"><span class="k">LESSON DAY</span><span class="v" id="bioInfoDay">—</span></div>
         </div>
-      </div>
 
-      <div class="bio-field-group">
-        <div class="bio-field-label">LESSON DAY</div>
-        <select class="bio-select" id="bioDaySelect"></select>
-      </div>
-
-      <div class="bio-field-group">
-        <div class="bio-field-label">BIRTHDAY</div>
-        <input type="date" class="bio-select" id="bioBirthdayInput">
-      </div>
-
-      <div class="bio-field-group">
-        <div class="bio-field-label">EMAIL ADDRESSES</div>
-        <div class="email-list" id="bioEmailList"></div>
-        <div class="email-add-row">
-          <input type="text" class="modal-input" id="bioEmailNew" placeholder="ADD AN EMAIL ADDRESS">
-          <button class="bio-add-btn" id="bioEmailAddBtn">+ ADD</button>
+        <div class="history-section" style="width:100%;">
+          <div class="bio-field-label">PRACTICE REPORT HISTORY</div>
+          <div class="history-grid" id="bioHistoryGrid"></div>
         </div>
       </div>
-    </div>
 
-    <div class="assign-section">
-      <div class="bio-field-label">EXERCISES</div>
-      <div class="assign-list" id="bioExerciseList"></div>
-      <div class="assign-add-row">
-        <button class="assign-add-btn" id="bioExerciseNewBtn">+ NEW EXERCISE</button>
-        <button class="assign-add-btn lib" id="bioExerciseLibBtn">+ FROM LIBRARY</button>
+      <div class="bio-col-right">
+        <div class="bio-top-actions">
+          <button class="bio-top-btn" id="bioEmailBtn">📧 EMAIL REPORT</button>
+          <button class="bio-top-btn" id="bioPracticeBtn">📋 PRACTICE REPORT</button>
+        </div>
+
+        <div class="bio-field-group">
+          <div class="bio-field-label">EMAIL ADDRESSES</div>
+          <div class="email-list" id="bioEmailList"></div>
+          <div class="email-add-row">
+            <input type="text" class="modal-input" id="bioEmailNew" placeholder="ADD AN EMAIL ADDRESS">
+            <button class="bio-add-btn" id="bioEmailAddBtn">+ ADD</button>
+          </div>
+        </div>
+
+        <div class="assign-section">
+          <div class="bio-field-label">EXERCISES</div>
+          <div class="assign-list" id="bioExerciseList"></div>
+          <div class="assign-add-row">
+            <button class="assign-add-btn" id="bioExerciseNewBtn">+ NEW EXERCISE</button>
+            <button class="assign-add-btn lib" id="bioExerciseLibBtn">+ FROM LIBRARY</button>
+          </div>
+        </div>
+
+        <div class="assign-section">
+          <div class="bio-field-label">SONGS WE'RE WORKING ON</div>
+          <div class="assign-list" id="bioSongList"></div>
+          <div class="assign-add-row">
+            <button class="assign-add-btn" id="bioSongNewBtn">+ NEW SONG</button>
+            <button class="assign-add-btn lib" id="bioSongLibBtn">+ FROM LIBRARY</button>
+          </div>
+        </div>
+
+        <div class="assign-section">
+          <div class="bio-field-label">COMPLETED REPERTOIRE</div>
+          <div class="assign-list" id="bioRepertoireList"></div>
+        </div>
+
+        <div class="assign-section">
+          <div class="bio-field-label">SET ASIDE</div>
+          <div class="assign-list" id="bioSetAsideList"></div>
+        </div>
       </div>
-    </div>
-
-    <div class="assign-section">
-      <div class="bio-field-label">SONGS WE'RE WORKING ON</div>
-      <div class="assign-list" id="bioSongList"></div>
-      <div class="assign-add-row">
-        <button class="assign-add-btn" id="bioSongNewBtn">+ NEW SONG</button>
-        <button class="assign-add-btn lib" id="bioSongLibBtn">+ FROM LIBRARY</button>
-      </div>
-    </div>
-
-    <div class="assign-section">
-      <div class="bio-field-label">COMPLETED REPERTOIRE</div>
-      <div class="assign-list" id="bioRepertoireList"></div>
-    </div>
-
-    <div class="assign-section">
-      <div class="bio-field-label">SET ASIDE</div>
-      <div class="assign-list" id="bioSetAsideList"></div>
     </div>
 
     <button class="add-student-btn" id="bioAddDoneBtn" style="display:none;">+ ADD STUDENT</button>
     <button class="bio-delete-btn" id="bioDeleteBtn">⌫ DELETE STUDENT</button>
-
-    <div class="history-section">
-      <div class="bio-field-label">PRACTICE REPORT HISTORY</div>
-      <div class="history-grid" id="bioHistoryGrid"></div>
-    </div>
   </div>
 </div>
 
@@ -661,6 +672,17 @@
     next.setHours(0,0,0,0);
     if(next < today) next = new Date(today.getFullYear() + 1, bday.getMonth(), bday.getDate());
     return Math.round((next - today) / 86400000);
+  }
+
+  function calculateAge(dateStr){
+    if(!dateStr) return null;
+    const bday = new Date(dateStr + "T00:00:00");
+    if(isNaN(bday.getTime())) return null;
+    const today = new Date();
+    let age = today.getFullYear() - bday.getFullYear();
+    const hadBirthdayThisYear = (today.getMonth() > bday.getMonth()) || (today.getMonth() === bday.getMonth() && today.getDate() >= bday.getDate());
+    if(!hadBirthdayThisYear) age--;
+    return age;
   }
 
   // Local (not UTC) y/m/d — avoids toISOString's timezone-shift surprises for date keys.
@@ -1078,6 +1100,83 @@
     }
   }
 
+  function renderBioInfo(student){
+    document.getElementById("bioInfoInstrument").textContent = student.instrument || "—";
+    const age = calculateAge(student.birthday);
+    document.getElementById("bioInfoAge").textContent = age !== null ? age : "—";
+    document.getElementById("bioInfoBirthday").textContent = student.birthday ? formatDateHuman(student.birthday) : "—";
+    document.getElementById("bioInfoDay").textContent = student.day || "—";
+  }
+
+  function openEditDetailsModal(){
+    const student = currentBioStudent();
+    if(!student) return;
+    openModal(`
+      <button class="modal-close-btn" id="modalCloseBtn">×</button>
+      <h3>EDIT DETAILS</h3>
+      <div class="modal-field-label">INSTRUMENT</div>
+      <div class="bio-select-row">
+        <select class="bio-select" id="editInstrumentSelect"></select>
+        <button class="bio-add-btn" id="editInstrumentAddBtn">+ ADD</button>
+      </div>
+      <div class="bio-add-inline" id="editInstrumentAddInline">
+        <input type="text" id="editInstrumentAddInput" placeholder="NEW INSTRUMENT NAME">
+        <button id="editInstrumentAddConfirm">ADD</button>
+      </div>
+
+      <div class="modal-field-label">LESSON DAY</div>
+      <select class="bio-select" id="editDaySelect"></select>
+
+      <div class="modal-field-label">BIRTHDAY</div>
+      <input type="date" class="bio-select" id="editBirthdayInput">
+    `);
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+
+    populateInstrumentSelect(document.getElementById("editInstrumentSelect"), student.instrument);
+    populateDaySelect(document.getElementById("editDaySelect"), student.day);
+    document.getElementById("editBirthdayInput").value = student.birthday || "";
+
+    document.getElementById("editInstrumentSelect").addEventListener("change", (e) => {
+      student.instrument = e.target.value;
+      saveData();
+      renderBioInfo(student);
+    });
+    document.getElementById("editDaySelect").addEventListener("change", (e) => {
+      student.day = e.target.value;
+      saveData();
+      renderBioInfo(student);
+    });
+    document.getElementById("editBirthdayInput").addEventListener("change", (e) => {
+      student.birthday = e.target.value;
+      saveData();
+      renderBioInfo(student);
+    });
+
+    document.getElementById("editInstrumentAddBtn").addEventListener("click", () => {
+      document.getElementById("editInstrumentAddInline").classList.add("show");
+      document.getElementById("editInstrumentAddInput").focus();
+    });
+
+    function addInst(){
+      const input = document.getElementById("editInstrumentAddInput");
+      const value = input.value.trim();
+      if(!value) return;
+      const exists = data.instrumentOptions.some(o => o.toLowerCase() === value.toLowerCase());
+      if(!exists) data.instrumentOptions.push(value);
+      const finalVal = exists ? data.instrumentOptions.find(o => o.toLowerCase() === value.toLowerCase()) : value;
+      student.instrument = finalVal;
+      saveData();
+      populateInstrumentSelect(document.getElementById("editInstrumentSelect"), finalVal);
+      renderBioInfo(student);
+      input.value = "";
+      document.getElementById("editInstrumentAddInline").classList.remove("show");
+    }
+    document.getElementById("editInstrumentAddConfirm").addEventListener("click", addInst);
+    document.getElementById("editInstrumentAddInput").addEventListener("keydown", (e) => {
+      if(e.key === "Enter"){ e.preventDefault(); addInst(); }
+    });
+  }
+
   function openBio(id, returnTo, isNew){
     bioStudentId = id;
     bioReturnTo = returnTo;
@@ -1085,11 +1184,7 @@
     if(!student) return;
 
     document.getElementById("bioNameInput").value = student.name || "";
-    populateInstrumentSelect(document.getElementById("bioInstrumentSelect"), student.instrument);
-    populateDaySelect(document.getElementById("bioDaySelect"), student.day);
-    document.getElementById("bioBirthdayInput").value = student.birthday || "";
-    document.getElementById("bioInstrumentAddInline").classList.remove("show");
-    document.getElementById("bioInstrumentAddInput").value = "";
+    renderBioInfo(student);
     document.getElementById("bioAddDoneBtn").style.display = isNew ? "block" : "none";
 
     const avatar = document.getElementById("bioAvatar");
@@ -1126,53 +1221,9 @@
     saveData();
   });
 
-  document.getElementById("bioInstrumentSelect").addEventListener("change", (e) => {
-    const student = currentBioStudent();
-    if(!student) return;
-    student.instrument = e.target.value;
-    saveData();
-  });
-
-  document.getElementById("bioDaySelect").addEventListener("change", (e) => {
-    const student = currentBioStudent();
-    if(!student) return;
-    student.day = e.target.value;
-    saveData();
-  });
-
-  document.getElementById("bioBirthdayInput").addEventListener("change", (e) => {
-    const student = currentBioStudent();
-    if(!student) return;
-    student.birthday = e.target.value;
-    saveData();
-  });
-
   document.getElementById("bioAddDoneBtn").addEventListener("click", closeBio);
 
-  document.getElementById("bioInstrumentAddBtn").addEventListener("click", () => {
-    const inline = document.getElementById("bioInstrumentAddInline");
-    inline.classList.add("show");
-    document.getElementById("bioInstrumentAddInput").focus();
-  });
-
-  function addInstrumentOption(){
-    const input = document.getElementById("bioInstrumentAddInput");
-    const value = input.value.trim();
-    if(!value) return;
-    const exists = data.instrumentOptions.some(o => o.toLowerCase() === value.toLowerCase());
-    if(!exists) data.instrumentOptions.push(value);
-    saveData();
-    const student = currentBioStudent();
-    if(student) student.instrument = exists ? data.instrumentOptions.find(o => o.toLowerCase() === value.toLowerCase()) : value;
-    saveData();
-    populateInstrumentSelect(document.getElementById("bioInstrumentSelect"), student ? student.instrument : value);
-    input.value = "";
-    document.getElementById("bioInstrumentAddInline").classList.remove("show");
-  }
-  document.getElementById("bioInstrumentAddConfirm").addEventListener("click", addInstrumentOption);
-  document.getElementById("bioInstrumentAddInput").addEventListener("keydown", (e) => {
-    if(e.key === "Enter"){ e.preventDefault(); addInstrumentOption(); }
-  });
+  document.getElementById("bioEditDetailsBtn").addEventListener("click", openEditDetailsModal);
 
   document.getElementById("bioAvatar").addEventListener("click", () => {
     document.getElementById("bioPhotoInput").click();
