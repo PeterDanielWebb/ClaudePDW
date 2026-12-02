@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LESSON ROSTER // TRACKER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #04060a;
+    --panel: #0a0f16;
+    --line: #113140;
+    --cyan: #00fff2;
+    --dim: #2a3b45;
+    --text: #bfe9ff;
+    --muted: #4c6a78;
+    --danger: #ff2d55;
+    --gold: #ffd300;
+    --good: #39ff14;
+  }
+  *{ box-sizing: border-box; }
+  html,body{
+    margin:0; padding:0; min-height:100%;
+    background: radial-gradient(ellipse at 50% -10%, #0c1622 0%, #04060a 55%, #020305 100%);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    overflow-x: hidden;
+  }
+  body::before{
+    content:""; position: fixed; inset:0; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(0,255,242,0.025) 0px, rgba(0,255,242,0.025) 1px, transparent 1px, transparent 3px);
+    mix-blend-mode: screen; z-index: 999;
+  }
+  body::after{
+    content:""; position: fixed; inset:0; pointer-events:none;
+    background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.65) 100%);
+    z-index: 998;
+  }
+  h1,h2,h3{ font-family:'Orbitron', sans-serif; margin:0; }
+  button, select, input{ font-family: inherit; }
+  .wrap{ max-width: 1300px; margin: 0 auto; padding: 22px 26px 60px; position:relative; z-index:1; }
+
+  /* ===== HEADER / NAV ===== */
+  header{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(0,255,242,0.05), rgba(0,0,0,0));
+    padding: 16px 22px; border-radius: 6px;
+    box-shadow: 0 0 18px rgba(0,255,242,0.06), inset 0 0 30px rgba(0,255,242,0.03);
+    position: relative;
+  }
+  header::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
+    background: var(--cyan); box-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan);
+  }
+  .title-block h1{
+    font-size: 20px; font-weight:900; color: var(--cyan);
+    text-shadow: 0 0 6px rgba(0,255,242,0.9), 0 0 18px rgba(0,255,242,0.4);
+    letter-spacing: 3px;
+  }
+  .title-block .sub{ font-size:10.5px; color: var(--muted); letter-spacing: 2px; margin-top:4px; }
+
+  .tabs{ display:flex; gap:10px; }
+  .tab-btn{
+    background:#081018; border:1px solid var(--cyan); color: var(--cyan);
+    font-family:'Orbitron',sans-serif; font-size:12px; font-weight:700;
+    padding:10px 18px; border-radius:20px; cursor:pointer; letter-spacing:1.5px;
+    transition: all .15s;
+  }
+  .tab-btn:hover{ background: rgba(0,255,242,0.15); }
+  .tab-btn.active{ background: var(--cyan); color:#04060a; box-shadow:0 0 12px var(--cyan); }
+
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  /* ===== DASHBOARD ===== */
+  .day-row{ margin-top: 24px; }
+  .day-row-head{ display:flex; align-items:baseline; gap:10px; margin-bottom:10px; border-bottom:1px dashed var(--line); padding-bottom:6px; }
+  .day-row-head h2{ font-size:14px; letter-spacing:2px; color: var(--text); }
+  .today-badge{
+    font-family:'Orbitron',sans-serif; font-size:9.5px; font-weight:700; color: var(--gold);
+    border:1px solid var(--gold); border-radius:3px; padding:2px 7px; letter-spacing:1px;
+    text-shadow:0 0 6px rgba(255,211,0,0.6); box-shadow:0 0 8px rgba(255,211,0,0.25);
+  }
+  .day-row-head .count{ font-size:10px; color: var(--muted); margin-left:auto; }
+  .day-row-cards{ display:flex; gap:16px; overflow-x:auto; padding:4px 2px 10px; }
+  .day-row-empty{ font-size:10.5px; color: var(--muted); letter-spacing:1px; padding:10px 2px; }
+
+  .student-card{
+    flex-shrink:0; width:112px; display:flex; flex-direction:column; align-items:center; gap:8px;
+    cursor:pointer; padding:10px 6px; border-radius:8px; border:1px solid transparent; transition: border-color .15s, background .15s;
+  }
+  .student-card:hover{ border-color: var(--line); background: rgba(0,255,242,0.04); }
+
+  .avatar{
+    width:78px; height:78px; border-radius:50%; flex-shrink:0;
+    border:2px solid var(--cyan); background: rgba(0,0,0,0.45);
+    box-shadow: 0 0 10px rgba(0,255,242,0.45), inset 0 0 12px rgba(0,255,242,0.12);
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  .avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .avatar .initials{ font-family:'Orbitron',sans-serif; font-weight:700; font-size:20px; color: var(--cyan); text-shadow:0 0 8px currentColor; }
+  .avatar.lg{ width:220px; height:220px; border-width:3px; cursor:pointer; border-radius:16px; flex-direction:column; gap:6px; }
+  .avatar.lg .initials{ font-size:48px; }
+  .avatar.lg .add-hint{ font-size:9.5px; color: var(--muted); letter-spacing:1px; text-align:center; line-height:1.6; }
+
+  .student-card .s-name{ font-size:10.5px; text-align:center; color: var(--text); letter-spacing:0.5px; line-height:1.3; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .student-card .s-inst{ font-size:9px; text-align:center; color: var(--muted); letter-spacing:0.3px; }
+
+  /* ===== ROSTER ===== */
+  .roster-toolbar{ display:flex; justify-content:space-between; align-items:center; margin-top:22px; margin-bottom:14px; }
+  .roster-toolbar h2{ font-size:14px; letter-spacing:2px; color: var(--text); }
+  .add-student-btn{
+    background:#081018; border:1px solid var(--good); color: var(--good);
+    font-family:'Orbitron',sans-serif; font-size:11px; font-weight:700; padding:10px 16px;
+    border-radius:4px; cursor:pointer; letter-spacing:1px; transition: all .15s;
+  }
+  .add-student-btn:hover{ background: var(--good); color:#04060a; box-shadow:0 0 10px var(--good); }
+
+  .roster-list{ display:flex; flex-direction:column; gap:8px; }
+  .roster-row{
+    display:flex; align-items:center; gap:14px; padding:10px 14px; border-radius:6px;
+    background: linear-gradient(180deg, var(--panel), #060a0f); border:1px solid var(--line);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .roster-row.drag-over{ border-color: var(--cyan); box-shadow:0 0 10px rgba(0,255,242,0.3); }
+  .roster-row.dragging{ opacity:0.35; }
+  .drag-handle{ cursor: grab; color: var(--muted); font-size:16px; user-select:none; flex-shrink:0; }
+  .drag-handle:active{ cursor: grabbing; }
+  .roster-row .avatar{ width:46px; height:46px; }
+  .roster-row .avatar .initials{ font-size:14px; }
+  .roster-row .r-info{ flex:1; cursor:pointer; min-width:0; }
+  .roster-row .r-name{ font-size:12px; color: var(--text); letter-spacing:0.5px; }
+  .roster-row .r-meta{ font-size:9.5px; color: var(--muted); letter-spacing:0.5px; margin-top:2px; }
+  .roster-row .day-chip{
+    font-size:9px; font-family:'Orbitron',sans-serif; font-weight:700; letter-spacing:1px;
+    border:1px solid var(--line); color: var(--muted); border-radius:3px; padding:4px 8px; white-space:nowrap;
+  }
+  .roster-row .day-chip.set{ border-color: var(--cyan); color: var(--cyan); text-shadow:0 0 6px rgba(0,255,242,0.5); }
+  .roster-del-btn{
+    flex-shrink:0; background:transparent; border:1px solid var(--line); color: var(--muted);
+    font-size:13px; width:30px; height:30px; border-radius:50%; cursor:pointer; transition: all .15s;
+  }
+  .roster-del-btn:hover{ border-color: var(--danger); color: var(--danger); box-shadow:0 0 8px rgba(255,45,85,0.3); }
+  .roster-empty{ color: var(--muted); font-size:11px; letter-spacing:1px; padding: 30px 4px; text-align:center; }
+
+  /* ===== PHOTO FOLDER SECTION ===== */
+  .folder-section{ margin-top:34px; border-top:1px dashed var(--line); padding-top:18px; display:flex; flex-wrap:wrap; align-items:center; gap:14px; justify-content:space-between; }
+  .folder-status{ display:flex; align-items:center; gap:10px; }
+  .folder-dot{ width:10px; height:10px; border-radius:50%; background: var(--dim); box-shadow:0 0 6px var(--dim); flex-shrink:0; }
+  .folder-dot.connected{ background: var(--good); box-shadow:0 0 10px var(--good), 0 0 20px var(--good); }
+  .folder-dot.needs-permission{ background: var(--gold); box-shadow:0 0 10px var(--gold), 0 0 20px var(--gold); }
+  .folder-status .label{ font-size:10.5px; color: var(--muted); letter-spacing:1px; }
+  .folder-btn{
+    background:#081018; border:1px solid var(--cyan); color: var(--cyan);
+    font-family:'Orbitron',sans-serif; font-size:11px; font-weight:700; padding:10px 16px;
+    border-radius:4px; cursor:pointer; letter-spacing:1px; transition: all .15s;
+  }
+  .folder-btn:hover:not(:disabled){ background: var(--cyan); color:#04060a; box-shadow:0 0 10px var(--cyan); }
+  .folder-btn:disabled{ opacity:0.3; cursor:not-allowed; }
+
+  /* ===== BIO PAGE (full screen) ===== */
+  .bio-page{
+    position: fixed; inset:0; z-index:3000; overflow-y:auto;
+    background: radial-gradient(ellipse at 50% -10%, #0c1622 0%, #04060a 55%, #020305 100%);
+    padding: 26px 20px 60px;
+  }
+  .bio-back-btn{
+    background: rgba(2,4,8,0.8); border:1px solid var(--cyan); color: var(--cyan);
+    font-family:'Orbitron',sans-serif; font-size:11px; font-weight:700; letter-spacing:1px;
+    padding:10px 18px; border-radius:6px; cursor:pointer; transition: all .15s;
+  }
+  .bio-back-btn:hover{ background: var(--cyan); color:#04060a; box-shadow:0 0 10px var(--cyan); }
+  .bio-content{ max-width: 620px; margin: 30px auto 0; display:flex; flex-direction:column; align-items:center; gap:22px; }
+
+  .bio-photo-wrap{ position:relative; }
+  .bio-change-tag{
+    position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
+    background: rgba(2,4,8,0.85); border:1px solid var(--cyan); color: var(--cyan);
+    font-family:'Orbitron',sans-serif; font-size:9px; font-weight:700; letter-spacing:1px;
+    padding:4px 10px; border-radius:10px; pointer-events:none;
+  }
+
+  .bio-name-input{
+    width:100%; text-align:center; background:transparent; border:none; border-bottom:1px solid var(--line);
+    color: var(--cyan); font-family:'Orbitron',sans-serif; font-weight:700; font-size:22px;
+    letter-spacing:2px; padding: 8px 4px; text-transform:uppercase;
+  }
+  .bio-name-input:focus{ outline:none; border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,255,242,0.25); }
+
+  .bio-fields{ width:100%; display:flex; flex-direction:column; gap:18px; }
+  .bio-field-group{ display:flex; flex-direction:column; gap:7px; }
+  .bio-field-label{ font-size:10px; color: var(--muted); letter-spacing:1.5px; }
+  .bio-select-row{ display:flex; gap:8px; }
+  .bio-select{
+    flex:1; background:#050a10; border:1px solid var(--line); color: var(--text);
+    padding:11px 10px; border-radius:4px; font-family:'Share Tech Mono', monospace; font-size:12px; letter-spacing:0.5px;
+    text-transform:uppercase;
+  }
+  .bio-select:focus{ outline:none; border-color: var(--cyan); box-shadow:0 0 8px rgba(0,255,242,0.3); }
+  .bio-add-btn{
+    flex-shrink:0; background:#081018; border:1px solid var(--gold); color: var(--gold);
+    font-family:'Orbitron',sans-serif; font-size:11px; font-weight:700; padding:0 16px;
+    border-radius:4px; cursor:pointer; letter-spacing:1px; transition: all .15s;
+  }
+  .bio-add-btn:hover{ background: var(--gold); color:#04060a; box-shadow:0 0 10px var(--gold); }
+  .bio-add-inline{ display:none; gap:8px; margin-top:6px; }
+  .bio-add-inline.show{ display:flex; }
+  .bio-add-inline input{
+    flex:1; background:#050a10; border:1px solid var(--gold); color: var(--text);
+    padding:9px 10px; border-radius:4px; font-size:12px; letter-spacing:0.5px;
+  }
+  .bio-add-inline input:focus{ outline:none; box-shadow:0 0 8px rgba(255,211,0,0.3); }
+  .bio-add-inline button{
+    background: var(--gold); color:#04060a; border:none; font-family:'Orbitron',sans-serif;
+    font-size:11px; font-weight:700; padding:0 14px; border-radius:4px; cursor:pointer; letter-spacing:1px;
+  }
+
+  .bio-delete-btn{
+    margin-top:10px; background:transparent; border:1px solid var(--danger); color: var(--danger);
+    font-family:'Orbitron',sans-serif; font-size:10.5px; font-weight:700; letter-spacing:1px;
+    padding:10px 18px; border-radius:4px; cursor:pointer; transition: all .15s;
+  }
+  .bio-delete-btn:hover{ background: var(--danger); color:#04060a; box-shadow:0 0 10px var(--danger); }
+
+  footer{ margin-top:40px; text-align:center; color: var(--muted); font-size:10px; letter-spacing:1.5px; }
+
+  @media (max-width: 560px){
+    .bio-content{ max-width: 100%; }
+    .avatar.lg{ width:170px; height:170px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <h1>LESSON ROSTER // TRACKER</h1>
+      <div class="sub">STUDENT SCHEDULE &amp; PROFILE CONSOLE</div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabDashboard">DASHBOARD</button>
+      <button class="tab-btn" id="tabRoster">ROSTER</button>
+    </div>
+  </header>
+
+  <div class="view active" id="view-dashboard">
+    <div id="dashboardDays"></div>
+  </div>
+
+  <div class="view" id="view-roster">
+    <div class="roster-toolbar">
+      <h2>FULL ROSTER</h2>
+      <button class="add-student-btn" id="addStudentBtn">+ ADD STUDENT</button>
+    </div>
+    <div class="roster-list" id="rosterList"></div>
+
+    <div class="folder-section">
+      <div class="folder-status">
+        <div class="folder-dot" id="folderDot"></div>
+        <div class="label" id="folderLabel">CHECKING PHOTO FOLDER...</div>
+      </div>
+      <button class="folder-btn" id="folderBtn">CONNECT PHOTO FOLDER</button>
+    </div>
+  </div>
+
+  <footer>ALL STUDENT PHOTOS ARE READ FROM YOUR CONNECTED FOLDER — NOTHING IS UPLOADED ANYWHERE</footer>
+</div>
+
+<div class="bio-page" id="view-bio" style="display:none;">
+  <button class="bio-back-btn" id="bioBackBtn">⟵ BACK</button>
+  <div class="bio-content">
+    <div class="bio-photo-wrap">
+      <div class="avatar lg" id="bioAvatar"></div>
+    </div>
+    <input type="file" accept="image/*" id="bioPhotoInput" style="display:none;">
+
+    <input type="text" class="bio-name-input" id="bioNameInput" placeholder="STUDENT NAME">
+
+    <div class="bio-fields">
+      <div class="bio-field-group">
+        <div class="bio-field-label">INSTRUMENT</div>
+        <div class="bio-select-row">
+          <select class="bio-select" id="bioInstrumentSelect"></select>
+          <button class="bio-add-btn" id="bioInstrumentAddBtn">+ ADD</button>
+        </div>
+        <div class="bio-add-inline" id="bioInstrumentAddInline">
+          <input type="text" id="bioInstrumentAddInput" placeholder="NEW INSTRUMENT NAME">
+          <button id="bioInstrumentAddConfirm">ADD</button>
+        </div>
+      </div>
+
+      <div class="bio-field-group">
+        <div class="bio-field-label">LESSON DAY</div>
+        <select class="bio-select" id="bioDaySelect"></select>
+      </div>
+    </div>
+
+    <button class="bio-delete-btn" id="bioDeleteBtn">⌫ DELETE STUDENT</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------------------------------------------------------------
+     DATA MODEL — persisted in localStorage.
+     students[]: { id, name, day, instrument, photoFile }
+     instrumentOptions[]: string[]
+     --------------------------------------------------------------------- */
+  const STORE_KEY = "lessonTracker_v1";
+  const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const DEFAULT_INSTRUMENTS = ["Keyboard / Piano","Acoustic Guitar","Electric Guitar","Voice","Drums","Bass Guitar","Violin","Ukulele"];
+
+  function loadData(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      if(raw){
+        const parsed = JSON.parse(raw);
+        if(!Array.isArray(parsed.instrumentOptions) || parsed.instrumentOptions.length === 0){
+          parsed.instrumentOptions = DEFAULT_INSTRUMENTS.slice();
+        }
+        if(!Array.isArray(parsed.students)) parsed.students = [];
+        return parsed;
+      }
+    }catch(err){ console.error("Could not load saved roster:", err); }
+    return { students: [], instrumentOptions: DEFAULT_INSTRUMENTS.slice() };
+  }
+  let data = loadData();
+
+  function saveData(){
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    }catch(err){
+      console.error("Could not save roster:", err);
+      alert("Could not save — your browser storage may be full.");
+    }
+  }
+
+  function uid(){
+    return (crypto.randomUUID ? crypto.randomUUID() : "s-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+  }
+
+  function initials(name){
+    const parts = (name || "").trim().split(/\s+/).filter(Boolean);
+    if(parts.length === 0) return "?";
+    if(parts.length === 1) return parts[0].slice(0,2).toUpperCase();
+    return (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+  }
+
+  /* ---------------------------------------------------------------------
+     PHOTO FOLDER — File System Access API, handle persisted in IndexedDB.
+     Images are never embedded in the app's own storage — only a filename
+     is kept per student; the bytes always live in the connected folder.
+     --------------------------------------------------------------------- */
+  const PHOTO_DIR_SUPPORTED = "showDirectoryPicker" in window;
+  const HANDLE_DB_NAME = "lessonTrackerPhotoDirDB";
+  const HANDLE_STORE = "handles";
+  const HANDLE_KEY = "photoDir";
+
+  let photoDirHandle = null;
+  let photoDirStatus = PHOTO_DIR_SUPPORTED ? "disconnected" : "unsupported"; // disconnected | needs-permission | connected | unsupported
+  const photoUrlCache = new Map(); // filename -> object URL
+
+  function openHandleDB(){
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(HANDLE_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if(!db.objectStoreNames.contains(HANDLE_STORE)) db.createObjectStore(HANDLE_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function saveDirHandle(handle){
+    const db = await openHandleDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(HANDLE_STORE, "readwrite");
+      tx.objectStore(HANDLE_STORE).put(handle, HANDLE_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function loadDirHandle(){
+    const db = await openHandleDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(HANDLE_STORE, "readonly");
+      const req = tx.objectStore(HANDLE_STORE).get(HANDLE_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function updateFolderUI(){
+    const dot = document.getElementById("folderDot");
+    const label = document.getElementById("folderLabel");
+    const btn = document.getElementById("folderBtn");
+    const labels = {
+      unsupported: "NOT SUPPORTED IN THIS BROWSER — USE CHROME OR EDGE",
+      disconnected: "NOT CONNECTED — CONNECT A FOLDER TO ADD PHOTOS",
+      "needs-permission": "CONNECTION LAPSED — RECONNECT TO RESUME",
+      connected: "CONNECTED — PHOTOS SAVE TO YOUR FOLDER",
+    };
+    label.textContent = labels[photoDirStatus] || "";
+    dot.className = "folder-dot" + (photoDirStatus === "connected" ? " connected" : photoDirStatus === "needs-permission" ? " needs-permission" : "");
+    btn.textContent = photoDirStatus === "needs-permission" ? "RECONNECT PHOTO FOLDER" : "CONNECT PHOTO FOLDER";
+    btn.disabled = photoDirStatus === "unsupported";
+  }
+
+  async function connectPhotoFolder(){
+    if(!PHOTO_DIR_SUPPORTED){
+      alert("Your browser doesn't support connecting a photo folder — this needs Chrome or Edge.");
+      return;
+    }
+    if(photoDirStatus === "needs-permission" && photoDirHandle){
+      try{
+        const perm = await photoDirHandle.requestPermission({ mode: "readwrite" });
+        if(perm === "granted"){
+          photoDirStatus = "connected";
+          photoUrlCache.clear();
+          updateFolderUI();
+          renderCurrentView();
+          return;
+        }
+      }catch(err){ console.error(err); }
+    }
+    try{
+      const handle = await window.showDirectoryPicker({ mode: "readwrite" });
+      photoDirHandle = handle;
+      photoUrlCache.clear();
+      await saveDirHandle(handle);
+      photoDirStatus = "connected";
+    }catch(err){
+      // user cancelled the picker
+    }
+    updateFolderUI();
+    renderCurrentView();
+  }
+
+  async function tryRestorePhotoFolder(){
+    if(!PHOTO_DIR_SUPPORTED){ updateFolderUI(); return; }
+    try{
+      const handle = await loadDirHandle();
+      if(handle){
+        const perm = await handle.queryPermission({ mode: "readwrite" });
+        photoDirHandle = handle;
+        photoDirStatus = perm === "granted" ? "connected" : "needs-permission";
+      }
+    }catch(err){
+      console.error("Could not restore the saved photo folder:", err);
+    }
+    updateFolderUI();
+    renderCurrentView();
+  }
+
+  function slugify(name){
+    return (name || "student").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "student";
+  }
+
+  async function setStudentPhoto(student, file){
+    if(photoDirStatus !== "connected"){
+      alert("Connect a photo folder first (bottom of the Roster page).");
+      return false;
+    }
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const filename = `${slugify(student.name)}-${student.id.slice(0,8)}-${Date.now()}.${ext}`;
+    try{
+      const fileHandle = await photoDirHandle.getFileHandle(filename, { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(file);
+      await writable.close();
+    }catch(err){
+      console.error("Could not save photo to folder:", err);
+      alert("Could not save the photo to your folder. Please try again.");
+      return false;
+    }
+    const oldFile = student.photoFile;
+    student.photoFile = filename;
+    saveData();
+    if(oldFile && oldFile !== filename){
+      photoUrlCache.delete(oldFile);
+      try{ await photoDirHandle.removeEntry(oldFile); }catch(err){ /* fine if it's already gone */ }
+    }
+    return true;
+  }
+
+  async function getPhotoURL(filename){
+    if(!filename || photoDirStatus !== "connected") return null;
+    if(photoUrlCache.has(filename)) return photoUrlCache.get(filename);
+    try{
+      const fileHandle = await photoDirHandle.getFileHandle(filename);
+      const file = await fileHandle.getFile();
+      const url = URL.createObjectURL(file);
+      photoUrlCache.set(filename, url);
+      return url;
+    }catch(err){
+      return null;
+    }
+  }
+
+  function fillAvatar(el, student){
+    el.innerHTML = `<span class="initials">${initials(student.name)}</span>`;
+    getPhotoURL(student.photoFile).then(url => {
+      if(url) el.innerHTML = `<img src="${url}" alt="">`;
+    });
+  }
+
+  /* ---------------------------------------------------------------------
+     NAVIGATION
+     --------------------------------------------------------------------- */
+  let currentView = "dashboard"; // dashboard | roster
+  let bioStudentId = null;
+  let bioReturnTo = "dashboard";
+
+  function showView(name){
+    currentView = name;
+    document.getElementById("view-dashboard").classList.toggle("active", name === "dashboard");
+    document.getElementById("view-roster").classList.toggle("active", name === "roster");
+    document.getElementById("tabDashboard").classList.toggle("active", name === "dashboard");
+    document.getElementById("tabRoster").classList.toggle("active", name === "roster");
+    renderCurrentView();
+  }
+
+  function renderCurrentView(){
+    if(currentView === "dashboard") renderDashboard();
+    else if(currentView === "roster") renderRoster();
+  }
+
+  document.getElementById("tabDashboard").addEventListener("click", () => showView("dashboard"));
+  document.getElementById("tabRoster").addEventListener("click", () => showView("roster"));
+
+  /* ---------------------------------------------------------------------
+     DASHBOARD — rows per weekday, starting with today, students in
+     their persisted roster order within each day.
+     --------------------------------------------------------------------- */
+  function renderDashboard(){
+    const container = document.getElementById("dashboardDays");
+    container.innerHTML = "";
+    const todayIdx = new Date().getDay();
+    const orderedDays = [];
+    for(let i = 0; i < 7; i++) orderedDays.push(DAY_NAMES[(todayIdx + i) % 7]);
+
+    orderedDays.forEach((dayName, i) => {
+      const studentsForDay = data.students.filter(s => s.day === dayName);
+
+      const row = document.createElement("div");
+      row.className = "day-row";
+
+      const head = document.createElement("div");
+      head.className = "day-row-head";
+      head.innerHTML = `<h2>${dayName}</h2>${i === 0 ? '<span class="today-badge">TODAY</span>' : ""}<span class="count">${studentsForDay.length} STUDENT${studentsForDay.length === 1 ? "" : "S"}</span>`;
+      row.appendChild(head);
+
+      if(studentsForDay.length === 0){
+        const empty = document.createElement("div");
+        empty.className = "day-row-empty";
+        empty.textContent = "— no lessons scheduled —";
+        row.appendChild(empty);
+      }else{
+        const cards = document.createElement("div");
+        cards.className = "day-row-cards";
+        studentsForDay.forEach(student => {
+          const card = document.createElement("div");
+          card.className = "student-card";
+          card.innerHTML = `
+            <div class="avatar"></div>
+            <div class="s-name">${escapeHtml(student.name || "UNNAMED")}</div>
+            <div class="s-inst">${escapeHtml(student.instrument || "")}</div>
+          `;
+          fillAvatar(card.querySelector(".avatar"), student);
+          card.addEventListener("click", () => openBio(student.id, "dashboard"));
+          cards.appendChild(card);
+        });
+        row.appendChild(cards);
+      }
+
+      container.appendChild(row);
+    });
+
+    const unassigned = data.students.filter(s => !s.day);
+    if(unassigned.length > 0){
+      const row = document.createElement("div");
+      row.className = "day-row";
+      row.innerHTML = `<div class="day-row-head"><h2>UNASSIGNED</h2><span class="count">${unassigned.length} STUDENT${unassigned.length === 1 ? "" : "S"}</span></div>`;
+      const cards = document.createElement("div");
+      cards.className = "day-row-cards";
+      unassigned.forEach(student => {
+        const card = document.createElement("div");
+        card.className = "student-card";
+        card.innerHTML = `
+          <div class="avatar"></div>
+          <div class="s-name">${escapeHtml(student.name || "UNNAMED")}</div>
+          <div class="s-inst">${escapeHtml(student.instrument || "")}</div>
+        `;
+        fillAvatar(card.querySelector(".avatar"), student);
+        card.addEventListener("click", () => openBio(student.id, "dashboard"));
+        cards.appendChild(card);
+      });
+      row.appendChild(cards);
+      container.appendChild(row);
+    }
+
+    if(data.students.length === 0){
+      container.innerHTML = `<div class="day-row-empty" style="margin-top:20px;">No students yet — add one from the Roster tab.</div>`;
+    }
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement("div");
+    div.textContent = str || "";
+    return div.innerHTML;
+  }
+
+  /* ---------------------------------------------------------------------
+     ROSTER — full list, drag-to-reorder (order persists), add / delete.
+     --------------------------------------------------------------------- */
+  let dragFromIndex = null;
+
+  function renderRoster(){
+    const list = document.getElementById("rosterList");
+    list.innerHTML = "";
+
+    if(data.students.length === 0){
+      list.innerHTML = `<div class="roster-empty">No students yet. Click "+ ADD STUDENT" to get started.</div>`;
+    }
+
+    data.students.forEach((student, index) => {
+      const row = document.createElement("div");
+      row.className = "roster-row";
+      row.draggable = true;
+      row.dataset.index = String(index);
+
+      row.innerHTML = `
+        <span class="drag-handle">⠿</span>
+        <div class="avatar"></div>
+        <div class="r-info">
+          <div class="r-name">${escapeHtml(student.name || "UNNAMED")}</div>
+          <div class="r-meta">${escapeHtml(student.instrument || "No instrument set")}</div>
+        </div>
+        <span class="day-chip ${student.day ? "set" : ""}">${student.day ? student.day.slice(0,3).toUpperCase() : "NO DAY"}</span>
+        <button class="roster-del-btn" title="Delete student">×</button>
+      `;
+      fillAvatar(row.querySelector(".avatar"), student);
+
+      row.querySelector(".r-info").addEventListener("click", () => openBio(student.id, "roster"));
+      row.querySelector(".roster-del-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteStudent(student.id);
+      });
+
+      row.addEventListener("dragstart", () => {
+        dragFromIndex = index;
+        row.classList.add("dragging");
+      });
+      row.addEventListener("dragend", () => {
+        row.classList.remove("dragging");
+        list.querySelectorAll(".roster-row").forEach(r => r.classList.remove("drag-over"));
+      });
+      row.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        row.classList.add("drag-over");
+      });
+      row.addEventListener("dragleave", () => row.classList.remove("drag-over"));
+      row.addEventListener("drop", (e) => {
+        e.preventDefault();
+        row.classList.remove("drag-over");
+        const toIndex = Number(row.dataset.index);
+        if(dragFromIndex === null || dragFromIndex === toIndex) return;
+        const [moved] = data.students.splice(dragFromIndex, 1);
+        data.students.splice(toIndex, 0, moved);
+        dragFromIndex = null;
+        saveData();
+        renderRoster();
+      });
+
+      list.appendChild(row);
+    });
+  }
+
+  function deleteStudent(id){
+    const student = data.students.find(s => s.id === id);
+    if(!student) return;
+    if(!confirm(`Delete ${student.name || "this student"}? This cannot be undone.`)) return;
+    data.students = data.students.filter(s => s.id !== id);
+    saveData();
+    renderRoster();
+  }
+
+  document.getElementById("addStudentBtn").addEventListener("click", () => {
+    const student = { id: uid(), name: "", day: "", instrument: "", photoFile: null };
+    data.students.push(student);
+    saveData();
+    openBio(student.id, "roster");
+  });
+
+  document.getElementById("folderBtn").addEventListener("click", connectPhotoFolder);
+
+  /* ---------------------------------------------------------------------
+     BIO PAGE — full-screen editor for one student.
+     --------------------------------------------------------------------- */
+  function populateDaySelect(sel, current){
+    sel.innerHTML = `<option value="">— UNASSIGNED —</option>` +
+      DAY_NAMES.map(d => `<option value="${d}" ${d === current ? "selected" : ""}>${d}</option>`).join("");
+  }
+
+  function populateInstrumentSelect(sel, current){
+    sel.innerHTML = data.instrumentOptions.map(opt =>
+      `<option value="${escapeHtml(opt)}" ${opt === current ? "selected" : ""}>${escapeHtml(opt)}</option>`
+    ).join("");
+    if(current && !data.instrumentOptions.includes(current)){
+      sel.insertAdjacentHTML("afterbegin", `<option value="${escapeHtml(current)}" selected>${escapeHtml(current)}</option>`);
+    }
+  }
+
+  function openBio(id, returnTo){
+    bioStudentId = id;
+    bioReturnTo = returnTo;
+    const student = data.students.find(s => s.id === id);
+    if(!student) return;
+
+    document.getElementById("bioNameInput").value = student.name || "";
+    populateInstrumentSelect(document.getElementById("bioInstrumentSelect"), student.instrument);
+    populateDaySelect(document.getElementById("bioDaySelect"), student.day);
+    document.getElementById("bioInstrumentAddInline").classList.remove("show");
+    document.getElementById("bioInstrumentAddInput").value = "";
+
+    const avatar = document.getElementById("bioAvatar");
+    avatar.innerHTML = `<span class="initials">${initials(student.name)}</span>`;
+    getPhotoURL(student.photoFile).then(url => {
+      if(url) avatar.innerHTML = `<img src="${url}" alt="">`;
+      else avatar.innerHTML = `<span class="initials">${initials(student.name)}</span><span class="add-hint">⊕<br>ADD PHOTO</span>`;
+    });
+
+    document.getElementById("view-bio").style.display = "block";
+    window.scrollTo(0, 0);
+  }
+
+  function closeBio(){
+    document.getElementById("view-bio").style.display = "none";
+    bioStudentId = null;
+    showView(bioReturnTo);
+  }
+
+  function currentBioStudent(){
+    return data.students.find(s => s.id === bioStudentId) || null;
+  }
+
+  document.getElementById("bioBackBtn").addEventListener("click", closeBio);
+
+  document.getElementById("bioNameInput").addEventListener("input", (e) => {
+    const student = currentBioStudent();
+    if(!student) return;
+    student.name = e.target.value;
+    document.getElementById("bioAvatar").querySelectorAll(".initials").forEach(el => el.textContent = initials(student.name));
+    saveData();
+  });
+
+  document.getElementById("bioInstrumentSelect").addEventListener("change", (e) => {
+    const student = currentBioStudent();
+    if(!student) return;
+    student.instrument = e.target.value;
+    saveData();
+  });
+
+  document.getElementById("bioDaySelect").addEventListener("change", (e) => {
+    const student = currentBioStudent();
+    if(!student) return;
+    student.day = e.target.value;
+    saveData();
+  });
+
+  document.getElementById("bioInstrumentAddBtn").addEventListener("click", () => {
+    const inline = document.getElementById("bioInstrumentAddInline");
+    inline.classList.add("show");
+    document.getElementById("bioInstrumentAddInput").focus();
+  });
+
+  function addInstrumentOption(){
+    const input = document.getElementById("bioInstrumentAddInput");
+    const value = input.value.trim();
+    if(!value) return;
+    const exists = data.instrumentOptions.some(o => o.toLowerCase() === value.toLowerCase());
+    if(!exists) data.instrumentOptions.push(value);
+    saveData();
+    const student = currentBioStudent();
+    if(student) student.instrument = exists ? data.instrumentOptions.find(o => o.toLowerCase() === value.toLowerCase()) : value;
+    saveData();
+    populateInstrumentSelect(document.getElementById("bioInstrumentSelect"), student ? student.instrument : value);
+    input.value = "";
+    document.getElementById("bioInstrumentAddInline").classList.remove("show");
+  }
+  document.getElementById("bioInstrumentAddConfirm").addEventListener("click", addInstrumentOption);
+  document.getElementById("bioInstrumentAddInput").addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){ e.preventDefault(); addInstrumentOption(); }
+  });
+
+  document.getElementById("bioAvatar").addEventListener("click", () => {
+    document.getElementById("bioPhotoInput").click();
+  });
+  document.getElementById("bioPhotoInput").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if(!file) return;
+    const student = currentBioStudent();
+    if(!student) return;
+    const ok = await setStudentPhoto(student, file);
+    if(ok){
+      const url = await getPhotoURL(student.photoFile);
+      document.getElementById("bioAvatar").innerHTML = `<img src="${url}" alt="">`;
+    }
+  });
+
+  document.getElementById("bioDeleteBtn").addEventListener("click", () => {
+    const student = currentBioStudent();
+    if(!student) return;
+    if(!confirm(`Delete ${student.name || "this student"}? This cannot be undone.`)) return;
+    data.students = data.students.filter(s => s.id !== student.id);
+    saveData();
+    closeBio();
+  });
+
+  /* ---------------------------------------------------------------------
+     INIT
+     --------------------------------------------------------------------- */
+  tryRestorePhotoFolder();
+  renderCurrentView();
+})();
+</script>
+</body>
+</html>
