@@ -91,7 +91,7 @@
   .day-row-empty{ font-size:10.5px; color: var(--muted); letter-spacing:1px; padding:10px 2px; }
 
   .student-card{
-    flex-shrink:0; width:112px; display:flex; flex-direction:column; align-items:center; gap:8px;
+    position:relative; flex-shrink:0; width:200px; display:flex; flex-direction:column; align-items:center; gap:8px;
     cursor:pointer; padding:10px 6px; border-radius:8px; border:1px solid transparent; transition: border-color .15s, background .15s;
   }
   .student-card:hover{ border-color: var(--line); background: rgba(0,255,242,0.04); }
@@ -107,9 +107,17 @@
   .avatar.lg{ width:220px; height:220px; border-width:3px; cursor:pointer; border-radius:16px; flex-direction:column; gap:6px; }
   .avatar.lg .initials{ font-size:48px; }
   .avatar.lg .add-hint{ font-size:9.5px; color: var(--muted); letter-spacing:1px; text-align:center; line-height:1.6; }
+  .avatar.dash{ width:156px; height:156px; border-width:3px; }
+  .avatar.dash .initials{ font-size:40px; }
 
-  .student-card .s-name{ font-size:10.5px; text-align:center; color: var(--text); letter-spacing:0.5px; line-height:1.3; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .student-card .s-inst{ font-size:9px; text-align:center; color: var(--muted); letter-spacing:0.3px; }
+  .student-card .s-name{ font-size:11.5px; text-align:center; color: var(--text); letter-spacing:0.5px; line-height:1.3; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .student-card .s-inst{ font-size:9.5px; text-align:center; color: var(--muted); letter-spacing:0.3px; }
+  .bday-badge{
+    position:absolute; top:4px; right:8px; font-family:'Orbitron',sans-serif; font-size:9px; font-weight:700;
+    color: var(--gold); border:1px solid var(--gold); border-radius:10px; padding:3px 8px; letter-spacing:0.5px;
+    background: rgba(2,4,8,0.8); text-shadow:0 0 6px rgba(255,211,0,0.7); box-shadow:0 0 8px rgba(255,211,0,0.3);
+    white-space:nowrap;
+  }
 
   /* ===== ROSTER ===== */
   .roster-toolbar{ display:flex; justify-content:space-between; align-items:center; margin-top:22px; margin-bottom:14px; }
@@ -147,6 +155,35 @@
   }
   .roster-del-btn:hover{ border-color: var(--danger); color: var(--danger); box-shadow:0 0 8px rgba(255,45,85,0.3); }
   .roster-empty{ color: var(--muted); font-size:11px; letter-spacing:1px; padding: 30px 4px; text-align:center; }
+
+  /* ===== ADMIN ===== */
+  .admin-section{ margin-top: 22px; }
+  .admin-section h2{ font-size:14px; letter-spacing:2px; color: var(--text); border-bottom:1px dashed var(--line); padding-bottom:8px; margin-bottom:14px; }
+  .admin-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .admin-row{
+    display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:6px;
+    background: linear-gradient(180deg, var(--panel), #060a0f); border:1px solid var(--line);
+  }
+  .admin-field{
+    flex:1; min-width:0; background:#050a10; border:1px solid var(--line); color: var(--text);
+    padding:9px 10px; border-radius:4px; font-family:'Share Tech Mono', monospace;
+    font-size:12px; letter-spacing:0.5px; text-transform:uppercase;
+  }
+  .admin-field:focus{ outline:none; border-color: var(--cyan); box-shadow:0 0 6px rgba(0,255,242,0.3); }
+  .admin-row .roster-del-btn{ margin-left:0; }
+  .admin-empty{ color: var(--muted); font-size:10.5px; letter-spacing:1px; padding: 8px 2px; }
+  .admin-add-row{ display:flex; gap:8px; }
+  .admin-add-row input{
+    flex:1; background:#050a10; border:1px solid var(--line); color: var(--text);
+    padding:10px 10px; border-radius:4px; font-family:'Share Tech Mono', monospace; font-size:12px; letter-spacing:0.5px;
+  }
+  .admin-add-row input:focus{ outline:none; border-color: var(--cyan); box-shadow:0 0 6px rgba(0,255,242,0.3); }
+  .admin-add-row button{
+    background:#081018; border:1px solid var(--good); color: var(--good);
+    font-family:'Orbitron',sans-serif; font-size:11px; font-weight:700; padding:0 18px;
+    border-radius:4px; cursor:pointer; letter-spacing:1px; transition: all .15s;
+  }
+  .admin-add-row button:hover{ background: var(--good); color:#04060a; box-shadow:0 0 10px var(--good); }
 
   /* ===== PHOTO FOLDER SECTION ===== */
   .folder-section{ margin-top:34px; border-top:1px dashed var(--line); padding-top:18px; display:flex; flex-wrap:wrap; align-items:center; gap:14px; justify-content:space-between; }
@@ -202,6 +239,7 @@
     text-transform:uppercase;
   }
   .bio-select:focus{ outline:none; border-color: var(--cyan); box-shadow:0 0 8px rgba(0,255,242,0.3); }
+  input.bio-select{ text-transform:none; color-scheme: dark; }
   .bio-add-btn{
     flex-shrink:0; background:#081018; border:1px solid var(--gold); color: var(--gold);
     font-family:'Orbitron',sans-serif; font-size:11px; font-weight:700; padding:0 16px;
@@ -246,6 +284,7 @@
     <div class="tabs">
       <button class="tab-btn active" id="tabDashboard">DASHBOARD</button>
       <button class="tab-btn" id="tabRoster">ROSTER</button>
+      <button class="tab-btn" id="tabAdmin">ADMIN</button>
     </div>
   </header>
 
@@ -266,6 +305,25 @@
         <div class="label" id="folderLabel">CHECKING PHOTO FOLDER...</div>
       </div>
       <button class="folder-btn" id="folderBtn">CONNECT PHOTO FOLDER</button>
+    </div>
+  </div>
+
+  <div class="view" id="view-admin">
+    <div class="admin-section">
+      <h2>INSTRUMENTS</h2>
+      <div class="admin-list" id="adminInstrumentList"></div>
+      <div class="admin-add-row">
+        <input type="text" id="adminInstrumentNew" placeholder="NEW INSTRUMENT NAME">
+        <button id="adminInstrumentAddBtn">+ ADD</button>
+      </div>
+    </div>
+    <div class="admin-section">
+      <h2>LESSON DAYS</h2>
+      <div class="admin-list" id="adminDayList"></div>
+      <div class="admin-add-row">
+        <input type="text" id="adminDayNew" placeholder="NEW DAY / LABEL">
+        <button id="adminDayAddBtn">+ ADD</button>
+      </div>
     </div>
   </div>
 
@@ -299,8 +357,14 @@
         <div class="bio-field-label">LESSON DAY</div>
         <select class="bio-select" id="bioDaySelect"></select>
       </div>
+
+      <div class="bio-field-group">
+        <div class="bio-field-label">BIRTHDAY</div>
+        <input type="date" class="bio-select" id="bioBirthdayInput">
+      </div>
     </div>
 
+    <button class="add-student-btn" id="bioAddDoneBtn" style="display:none;">+ ADD STUDENT</button>
     <button class="bio-delete-btn" id="bioDeleteBtn">⌫ DELETE STUDENT</button>
   </div>
 </div>
@@ -326,11 +390,14 @@
         if(!Array.isArray(parsed.instrumentOptions) || parsed.instrumentOptions.length === 0){
           parsed.instrumentOptions = DEFAULT_INSTRUMENTS.slice();
         }
+        if(!Array.isArray(parsed.dayOptions) || parsed.dayOptions.length === 0){
+          parsed.dayOptions = DAY_NAMES.slice();
+        }
         if(!Array.isArray(parsed.students)) parsed.students = [];
         return parsed;
       }
     }catch(err){ console.error("Could not load saved roster:", err); }
-    return { students: [], instrumentOptions: DEFAULT_INSTRUMENTS.slice() };
+    return { students: [], instrumentOptions: DEFAULT_INSTRUMENTS.slice(), dayOptions: DAY_NAMES.slice() };
   }
   let data = loadData();
 
@@ -352,6 +419,19 @@
     if(parts.length === 0) return "?";
     if(parts.length === 1) return parts[0].slice(0,2).toUpperCase();
     return (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+  }
+
+  // Days until the next occurrence of a "YYYY-MM-DD" birthday (0 = today, null = no/invalid date).
+  function daysUntilBirthday(dateStr){
+    if(!dateStr) return null;
+    const bday = new Date(dateStr + "T00:00:00");
+    if(isNaN(bday.getTime())) return null;
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    let next = new Date(today.getFullYear(), bday.getMonth(), bday.getDate());
+    next.setHours(0,0,0,0);
+    if(next < today) next = new Date(today.getFullYear() + 1, bday.getMonth(), bday.getDate());
+    return Math.round((next - today) / 86400000);
   }
 
   /* ---------------------------------------------------------------------
@@ -523,31 +603,62 @@
     currentView = name;
     document.getElementById("view-dashboard").classList.toggle("active", name === "dashboard");
     document.getElementById("view-roster").classList.toggle("active", name === "roster");
+    document.getElementById("view-admin").classList.toggle("active", name === "admin");
     document.getElementById("tabDashboard").classList.toggle("active", name === "dashboard");
     document.getElementById("tabRoster").classList.toggle("active", name === "roster");
+    document.getElementById("tabAdmin").classList.toggle("active", name === "admin");
     renderCurrentView();
   }
 
   function renderCurrentView(){
     if(currentView === "dashboard") renderDashboard();
     else if(currentView === "roster") renderRoster();
+    else if(currentView === "admin") renderAdmin();
   }
 
   document.getElementById("tabDashboard").addEventListener("click", () => showView("dashboard"));
   document.getElementById("tabRoster").addEventListener("click", () => showView("roster"));
+  document.getElementById("tabAdmin").addEventListener("click", () => showView("admin"));
 
   /* ---------------------------------------------------------------------
      DASHBOARD — rows per weekday, starting with today, students in
      their persisted roster order within each day.
      --------------------------------------------------------------------- */
+  // Recognized weekdays rotate starting from today; any custom (non-calendar) day
+  // labels added in Admin are appended after, in the order they're stored.
+  function getOrderedDayList(){
+    const todayIdx = new Date().getDay();
+    const rotation = [];
+    for(let i = 0; i < 7; i++) rotation.push(DAY_NAMES[(todayIdx + i) % 7]);
+    const recognized = rotation.filter(d => data.dayOptions.includes(d));
+    const custom = data.dayOptions.filter(d => !DAY_NAMES.includes(d));
+    return recognized.concat(custom);
+  }
+
+  function buildStudentCard(student){
+    const card = document.createElement("div");
+    card.className = "student-card";
+    const bdayDays = daysUntilBirthday(student.birthday);
+    const bdayBadge = (bdayDays !== null && bdayDays <= 14)
+      ? `<div class="bday-badge">${bdayDays === 0 ? "🎂 TODAY!" : `🎂 ${bdayDays}D`}</div>`
+      : "";
+    card.innerHTML = `
+      ${bdayBadge}
+      <div class="avatar dash"></div>
+      <div class="s-name">${escapeHtml(student.name || "UNNAMED")}</div>
+      <div class="s-inst">${escapeHtml(student.instrument || "")}</div>
+    `;
+    fillAvatar(card.querySelector(".avatar"), student);
+    card.addEventListener("click", () => openBio(student.id, "dashboard"));
+    return card;
+  }
+
   function renderDashboard(){
     const container = document.getElementById("dashboardDays");
     container.innerHTML = "";
-    const todayIdx = new Date().getDay();
-    const orderedDays = [];
-    for(let i = 0; i < 7; i++) orderedDays.push(DAY_NAMES[(todayIdx + i) % 7]);
+    const todayName = DAY_NAMES[new Date().getDay()];
 
-    orderedDays.forEach((dayName, i) => {
+    getOrderedDayList().forEach(dayName => {
       const studentsForDay = data.students.filter(s => s.day === dayName);
 
       const row = document.createElement("div");
@@ -555,7 +666,7 @@
 
       const head = document.createElement("div");
       head.className = "day-row-head";
-      head.innerHTML = `<h2>${dayName}</h2>${i === 0 ? '<span class="today-badge">TODAY</span>' : ""}<span class="count">${studentsForDay.length} STUDENT${studentsForDay.length === 1 ? "" : "S"}</span>`;
+      head.innerHTML = `<h2>${escapeHtml(dayName)}</h2>${dayName === todayName ? '<span class="today-badge">TODAY</span>' : ""}<span class="count">${studentsForDay.length} STUDENT${studentsForDay.length === 1 ? "" : "S"}</span>`;
       row.appendChild(head);
 
       if(studentsForDay.length === 0){
@@ -566,43 +677,21 @@
       }else{
         const cards = document.createElement("div");
         cards.className = "day-row-cards";
-        studentsForDay.forEach(student => {
-          const card = document.createElement("div");
-          card.className = "student-card";
-          card.innerHTML = `
-            <div class="avatar"></div>
-            <div class="s-name">${escapeHtml(student.name || "UNNAMED")}</div>
-            <div class="s-inst">${escapeHtml(student.instrument || "")}</div>
-          `;
-          fillAvatar(card.querySelector(".avatar"), student);
-          card.addEventListener("click", () => openBio(student.id, "dashboard"));
-          cards.appendChild(card);
-        });
+        studentsForDay.forEach(student => cards.appendChild(buildStudentCard(student)));
         row.appendChild(cards);
       }
 
       container.appendChild(row);
     });
 
-    const unassigned = data.students.filter(s => !s.day);
+    const unassigned = data.students.filter(s => !s.day || !data.dayOptions.includes(s.day));
     if(unassigned.length > 0){
       const row = document.createElement("div");
       row.className = "day-row";
       row.innerHTML = `<div class="day-row-head"><h2>UNASSIGNED</h2><span class="count">${unassigned.length} STUDENT${unassigned.length === 1 ? "" : "S"}</span></div>`;
       const cards = document.createElement("div");
       cards.className = "day-row-cards";
-      unassigned.forEach(student => {
-        const card = document.createElement("div");
-        card.className = "student-card";
-        card.innerHTML = `
-          <div class="avatar"></div>
-          <div class="s-name">${escapeHtml(student.name || "UNNAMED")}</div>
-          <div class="s-inst">${escapeHtml(student.instrument || "")}</div>
-        `;
-        fillAvatar(card.querySelector(".avatar"), student);
-        card.addEventListener("click", () => openBio(student.id, "dashboard"));
-        cards.appendChild(card);
-      });
+      unassigned.forEach(student => cards.appendChild(buildStudentCard(student)));
       row.appendChild(cards);
       container.appendChild(row);
     }
@@ -694,10 +783,10 @@
   }
 
   document.getElementById("addStudentBtn").addEventListener("click", () => {
-    const student = { id: uid(), name: "", day: "", instrument: "", photoFile: null };
+    const student = { id: uid(), name: "", day: "", instrument: "", birthday: "", photoFile: null };
     data.students.push(student);
     saveData();
-    openBio(student.id, "roster");
+    openBio(student.id, "roster", true);
   });
 
   document.getElementById("folderBtn").addEventListener("click", connectPhotoFolder);
@@ -707,7 +796,10 @@
      --------------------------------------------------------------------- */
   function populateDaySelect(sel, current){
     sel.innerHTML = `<option value="">— UNASSIGNED —</option>` +
-      DAY_NAMES.map(d => `<option value="${d}" ${d === current ? "selected" : ""}>${d}</option>`).join("");
+      data.dayOptions.map(d => `<option value="${escapeHtml(d)}" ${d === current ? "selected" : ""}>${escapeHtml(d)}</option>`).join("");
+    if(current && !data.dayOptions.includes(current)){
+      sel.insertAdjacentHTML("beforeend", `<option value="${escapeHtml(current)}" selected>${escapeHtml(current)}</option>`);
+    }
   }
 
   function populateInstrumentSelect(sel, current){
@@ -719,7 +811,7 @@
     }
   }
 
-  function openBio(id, returnTo){
+  function openBio(id, returnTo, isNew){
     bioStudentId = id;
     bioReturnTo = returnTo;
     const student = data.students.find(s => s.id === id);
@@ -728,8 +820,10 @@
     document.getElementById("bioNameInput").value = student.name || "";
     populateInstrumentSelect(document.getElementById("bioInstrumentSelect"), student.instrument);
     populateDaySelect(document.getElementById("bioDaySelect"), student.day);
+    document.getElementById("bioBirthdayInput").value = student.birthday || "";
     document.getElementById("bioInstrumentAddInline").classList.remove("show");
     document.getElementById("bioInstrumentAddInput").value = "";
+    document.getElementById("bioAddDoneBtn").style.display = isNew ? "block" : "none";
 
     const avatar = document.getElementById("bioAvatar");
     avatar.innerHTML = `<span class="initials">${initials(student.name)}</span>`;
@@ -775,6 +869,15 @@
     student.day = e.target.value;
     saveData();
   });
+
+  document.getElementById("bioBirthdayInput").addEventListener("change", (e) => {
+    const student = currentBioStudent();
+    if(!student) return;
+    student.birthday = e.target.value;
+    saveData();
+  });
+
+  document.getElementById("bioAddDoneBtn").addEventListener("click", closeBio);
 
   document.getElementById("bioInstrumentAddBtn").addEventListener("click", () => {
     const inline = document.getElementById("bioInstrumentAddInline");
@@ -824,6 +927,126 @@
     data.students = data.students.filter(s => s.id !== student.id);
     saveData();
     closeBio();
+  });
+
+  /* ---------------------------------------------------------------------
+     ADMIN — add / rename / delete instruments, add / delete lesson days.
+     --------------------------------------------------------------------- */
+  function renderAdmin(){
+    renderAdminInstruments();
+    renderAdminDays();
+  }
+
+  function renderAdminInstruments(){
+    const list = document.getElementById("adminInstrumentList");
+    list.innerHTML = "";
+    if(data.instrumentOptions.length === 0){
+      list.innerHTML = `<div class="admin-empty">No instruments yet.</div>`;
+      return;
+    }
+    data.instrumentOptions.forEach((name, index) => {
+      const row = document.createElement("div");
+      row.className = "admin-row";
+      row.innerHTML = `
+        <input type="text" class="admin-field" value="${escapeHtml(name)}">
+        <button class="roster-del-btn" title="Delete instrument">×</button>
+      `;
+      row.querySelector("input").addEventListener("change", (e) => renameInstrument(index, e.target.value));
+      row.querySelector("button").addEventListener("click", () => deleteInstrument(index));
+      list.appendChild(row);
+    });
+  }
+
+  function renameInstrument(index, newValueRaw){
+    const newValue = newValueRaw.trim();
+    const oldValue = data.instrumentOptions[index];
+    if(!newValue || newValue === oldValue){ renderAdminInstruments(); return; }
+    const dupeIndex = data.instrumentOptions.findIndex((o, i) => i !== index && o.toLowerCase() === newValue.toLowerCase());
+    if(dupeIndex !== -1){
+      alert(`"${newValue}" already exists in the list.`);
+      renderAdminInstruments();
+      return;
+    }
+    data.instrumentOptions[index] = newValue;
+    data.students.forEach(s => { if(s.instrument === oldValue) s.instrument = newValue; });
+    saveData();
+    renderAdminInstruments();
+  }
+
+  function deleteInstrument(index){
+    const name = data.instrumentOptions[index];
+    const inUse = data.students.filter(s => s.instrument === name).length;
+    const msg = inUse > 0
+      ? `Delete "${name}"? ${inUse} student${inUse === 1 ? "" : "s"} currently use it and will be unset.`
+      : `Delete "${name}"?`;
+    if(!confirm(msg)) return;
+    data.instrumentOptions.splice(index, 1);
+    data.students.forEach(s => { if(s.instrument === name) s.instrument = ""; });
+    saveData();
+    renderAdminInstruments();
+  }
+
+  document.getElementById("adminInstrumentAddBtn").addEventListener("click", () => {
+    const input = document.getElementById("adminInstrumentNew");
+    const value = input.value.trim();
+    if(!value) return;
+    const exists = data.instrumentOptions.some(o => o.toLowerCase() === value.toLowerCase());
+    if(exists){ alert(`"${value}" is already in the list.`); return; }
+    data.instrumentOptions.push(value);
+    saveData();
+    input.value = "";
+    renderAdminInstruments();
+  });
+  document.getElementById("adminInstrumentNew").addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){ e.preventDefault(); document.getElementById("adminInstrumentAddBtn").click(); }
+  });
+
+  function renderAdminDays(){
+    const list = document.getElementById("adminDayList");
+    list.innerHTML = "";
+    if(data.dayOptions.length === 0){
+      list.innerHTML = `<div class="admin-empty">No lesson days yet.</div>`;
+      return;
+    }
+    data.dayOptions.forEach((name, index) => {
+      const row = document.createElement("div");
+      row.className = "admin-row";
+      row.innerHTML = `
+        <div class="admin-field" style="cursor:default;">${escapeHtml(name)}</div>
+        <button class="roster-del-btn" title="Delete day">×</button>
+      `;
+      row.querySelector("button").addEventListener("click", () => deleteDay(index));
+      list.appendChild(row);
+    });
+  }
+
+  function deleteDay(index){
+    const name = data.dayOptions[index];
+    const inUse = data.students.filter(s => s.day === name).length;
+    const msg = inUse > 0
+      ? `Delete "${name}"? ${inUse} student${inUse === 1 ? "" : "s"} assigned to it will become unassigned.`
+      : `Delete "${name}"?`;
+    if(!confirm(msg)) return;
+    data.dayOptions.splice(index, 1);
+    data.students.forEach(s => { if(s.day === name) s.day = ""; });
+    saveData();
+    renderAdminDays();
+  }
+
+  document.getElementById("adminDayAddBtn").addEventListener("click", () => {
+    const input = document.getElementById("adminDayNew");
+    const raw = input.value.trim();
+    if(!raw) return;
+    const canonical = DAY_NAMES.find(d => d.toLowerCase() === raw.toLowerCase()) || raw;
+    const exists = data.dayOptions.some(o => o.toLowerCase() === canonical.toLowerCase());
+    if(exists){ alert(`"${canonical}" is already in the list.`); return; }
+    data.dayOptions.push(canonical);
+    saveData();
+    input.value = "";
+    renderAdminDays();
+  });
+  document.getElementById("adminDayNew").addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){ e.preventDefault(); document.getElementById("adminDayAddBtn").click(); }
   });
 
   /* ---------------------------------------------------------------------
