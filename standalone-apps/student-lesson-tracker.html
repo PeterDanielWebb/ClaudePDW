@@ -104,7 +104,7 @@
   }
   .avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
   .avatar .initials{ font-family:'Orbitron',sans-serif; font-weight:700; font-size:20px; color: var(--cyan); text-shadow:0 0 8px currentColor; }
-  .avatar.lg{ width:220px; height:220px; border-width:3px; cursor:pointer; border-radius:16px; flex-direction:column; gap:6px; }
+  .avatar.lg{ width:240px; height:340px; border-width:3px; cursor:pointer; border-radius:14px; flex-direction:column; gap:6px; }
   .avatar.lg .initials{ font-size:48px; }
   .avatar.lg .add-hint{ font-size:9.5px; color: var(--muted); letter-spacing:1px; text-align:center; line-height:1.6; }
   .avatar.dash{ width:156px; height:156px; border-width:3px; }
@@ -265,11 +265,157 @@
   }
   .bio-delete-btn:hover{ background: var(--danger); color:#04060a; box-shadow:0 0 10px var(--danger); }
 
+  /* ===== BIO: TOP ACTION BUTTONS ===== */
+  .bio-top-actions{ width:100%; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px; }
+  .bio-top-btn{
+    background:#081018; border:1px solid var(--cyan); color: var(--cyan);
+    font-family:'Orbitron',sans-serif; font-size:11px; font-weight:700; padding:11px 16px;
+    border-radius:4px; cursor:pointer; letter-spacing:1px; transition: all .15s;
+  }
+  .bio-top-btn:hover{ background: var(--cyan); color:#04060a; box-shadow:0 0 10px var(--cyan); }
+  .bio-top-btn.due{
+    border-color: var(--gold); color: var(--gold);
+    animation: dueGlow 1.6s ease-in-out infinite;
+  }
+  @keyframes dueGlow{
+    0%,100%{ box-shadow: 0 0 8px rgba(255,211,0,0.35); }
+    50%{ box-shadow: 0 0 20px rgba(255,211,0,0.8); }
+  }
+
+  /* ===== MODAL ===== */
+  .modal-backdrop{
+    position: fixed; inset:0; z-index:4000; background: rgba(2,4,8,0.82);
+    display:flex; align-items:flex-start; justify-content:center; padding: 40px 16px; overflow-y:auto;
+  }
+  .modal-box{
+    width:100%; max-width:480px; background: linear-gradient(180deg, var(--panel), #060a0f);
+    border:1px solid var(--cyan); border-radius:8px; padding:22px; margin-top:20px;
+    box-shadow: 0 0 20px rgba(0,255,242,0.25), 0 0 60px rgba(0,0,0,0.6);
+  }
+  .modal-box h3{ font-size:13px; letter-spacing:2px; color: var(--cyan); margin-bottom:16px; text-shadow:0 0 6px rgba(0,255,242,0.5); }
+  .modal-close-btn{
+    float:right; background:transparent; border:1px solid var(--line); color: var(--muted);
+    width:28px; height:28px; border-radius:50%; cursor:pointer; font-size:13px; transition: all .15s;
+  }
+  .modal-close-btn:hover{ border-color: var(--danger); color: var(--danger); }
+  .modal-field-label{ font-size:9.5px; color: var(--muted); letter-spacing:1.5px; margin: 14px 0 7px; }
+  .modal-input{
+    width:100%; background:#050a10; border:1px solid var(--line); color: var(--text);
+    padding:10px 10px; border-radius:4px; font-family:'Share Tech Mono', monospace; font-size:12px; letter-spacing:0.5px;
+  }
+  .modal-input:focus{ outline:none; border-color: var(--cyan); box-shadow:0 0 8px rgba(0,255,242,0.3); }
+  .modal-select{ text-transform:uppercase; }
+  .modal-actions{ display:flex; gap:8px; margin-top:20px; }
+  .modal-btn{
+    flex:1; background:#081018; border:1px solid var(--good); color: var(--good);
+    font-family:'Orbitron',sans-serif; font-size:11px; font-weight:700; padding:11px 0;
+    border-radius:4px; cursor:pointer; letter-spacing:1px; transition: all .15s;
+  }
+  .modal-btn:hover{ background: var(--good); color:#04060a; box-shadow:0 0 10px var(--good); }
+
+  .reps-btn-group{ display:flex; gap:6px; flex-wrap:wrap; }
+  .reps-btn{
+    background:#050a10; border:1px solid var(--line); color: var(--muted);
+    font-family:'Orbitron',sans-serif; font-size:10.5px; font-weight:700; padding:9px 12px;
+    border-radius:4px; cursor:pointer; letter-spacing:0.5px; transition: all .15s;
+  }
+  .reps-btn:hover{ border-color: var(--cyan); color: var(--cyan); }
+  .reps-btn.selected{ background: var(--cyan); border-color: var(--cyan); color:#04060a; box-shadow:0 0 10px rgba(0,255,242,0.5); }
+
+  .lib-results{ max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-top:10px; }
+  .lib-result-row{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:9px 10px; border:1px solid var(--line); border-radius:4px; cursor:pointer; transition: all .15s;
+  }
+  .lib-result-row:hover{ border-color: var(--cyan); background: rgba(0,255,242,0.06); }
+  .lib-result-row.added{ border-color: var(--good); color: var(--good); }
+  .lib-result-title{ font-size:11.5px; color: var(--text); }
+  .lib-result-meta{ font-size:9px; color: var(--muted); }
+  .lib-empty{ color: var(--muted); font-size:10.5px; letter-spacing:1px; padding:14px 2px; text-align:center; }
+
+  /* ===== BIO: EMAIL LIST ===== */
+  .email-list{ display:flex; flex-direction:column; gap:6px; }
+  .email-row{
+    display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--line); border-radius:4px;
+    background: rgba(0,0,0,0.3);
+  }
+  .email-row span{ flex:1; font-size:11px; color: var(--text); letter-spacing:0.3px; text-transform:none; overflow-wrap:anywhere; }
+  .email-add-row{ display:flex; gap:8px; }
+  .email-add-row input{ text-transform:none; }
+
+  /* ===== BIO: ASSIGNMENT LISTS (exercises / songs / repertoire / set aside) ===== */
+  .assign-section{ width:100%; border-top:1px dashed var(--line); padding-top:16px; display:flex; flex-direction:column; gap:10px; }
+  .assign-list{ display:flex; flex-direction:column; gap:8px; }
+  .assign-row{
+    display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:6px;
+    background: linear-gradient(180deg, var(--panel), #060a0f); border:1px solid var(--line);
+  }
+  .assign-row-head{ display:flex; align-items:center; gap:10px; }
+  .assign-info{ flex:1; min-width:0; }
+  .assign-title{ font-size:12px; color: var(--text); letter-spacing:0.5px; }
+  .assign-inst{ font-size:9px; color: var(--muted); letter-spacing:0.5px; margin-top:2px; }
+  .assign-actions{ display:flex; gap:6px; flex-shrink:0; }
+  .assign-move-btn{
+    background:transparent; border:1px solid var(--line); color: var(--muted);
+    font-family:'Orbitron',sans-serif; font-size:9px; font-weight:700; letter-spacing:0.5px;
+    padding:6px 9px; border-radius:4px; cursor:pointer; white-space:nowrap; transition: all .15s;
+  }
+  .assign-move-btn:hover{ border-color: var(--cyan); color: var(--cyan); }
+  .assign-reps-row{ display:flex; align-items:center; gap:10px; }
+  .assign-reps-input{
+    width:64px; background:#050a10; border:1px solid var(--line); color: var(--text);
+    padding:6px 7px; border-radius:4px; font-size:11px; text-align:center;
+  }
+  .assign-reps-input:focus{ outline:none; border-color: var(--cyan); }
+  .assign-reps-target{ font-size:10px; color: var(--muted); white-space:nowrap; }
+  .progress-track{
+    flex:1; height:10px; border:1px solid var(--line); border-radius:5px; background: rgba(0,0,0,0.5); overflow:hidden;
+  }
+  .progress-fill{ height:100%; background: var(--cyan); box-shadow:0 0 8px var(--cyan) inset; transition: width .3s ease; }
+  .assign-empty{ color: var(--muted); font-size:10px; letter-spacing:1px; padding:4px 2px; }
+  .assign-add-row{ display:flex; gap:8px; }
+  .assign-add-btn{
+    flex:1; background:#081018; border:1px solid var(--good); color: var(--good);
+    font-family:'Orbitron',sans-serif; font-size:10.5px; font-weight:700; padding:9px 0;
+    border-radius:4px; cursor:pointer; letter-spacing:0.5px; transition: all .15s;
+  }
+  .assign-add-btn:hover{ background: var(--good); color:#04060a; box-shadow:0 0 10px var(--good); }
+  .assign-add-btn.lib{ border-color: var(--gold); color: var(--gold); }
+  .assign-add-btn.lib:hover{ background: var(--gold); color:#04060a; box-shadow:0 0 10px var(--gold); }
+
+  /* ===== PRACTICE REPORT MODAL ===== */
+  .face-grid{ display:flex; gap:7px; flex-wrap:wrap; justify-content:center; }
+  .face-btn{
+    display:flex; flex-direction:column; align-items:center; gap:4px; width:58px;
+    background:#050a10; border:2px solid var(--line); border-radius:8px; padding:8px 4px;
+    cursor:pointer; transition: all .15s;
+  }
+  .face-btn .emoji{ font-size:22px; line-height:1; }
+  .face-btn .lvl{ font-size:9px; font-weight:700; font-family:'Orbitron',sans-serif; }
+  .face-btn.selected{ box-shadow: 0 0 12px currentColor; }
+  .excuse-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .excuse-chip{
+    background:#050a10; border:1px solid var(--line); color: var(--muted);
+    font-size:10px; letter-spacing:0.3px; text-transform:none; padding:6px 10px;
+    border-radius:12px; cursor:pointer; transition: all .15s;
+  }
+  .excuse-chip:hover{ border-color: var(--gold); color: var(--gold); }
+  .excuse-example{ font-size:10px; color: var(--muted); letter-spacing:0.3px; text-transform:none; font-style:italic; margin-top:8px; }
+
+  /* ===== PRACTICE HISTORY GRID ===== */
+  .history-section{ width:100%; border-top:1px dashed var(--line); padding-top:16px; }
+  .history-grid{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .history-cell{
+    width:34px; height:34px; border-radius:6px; display:flex; align-items:center; justify-content:center;
+    font-size:16px; border:1px solid var(--line); cursor:default;
+  }
+  .history-empty{ color: var(--muted); font-size:10.5px; letter-spacing:1px; }
+
   footer{ margin-top:40px; text-align:center; color: var(--muted); font-size:10px; letter-spacing:1.5px; }
 
   @media (max-width: 560px){
     .bio-content{ max-width: 100%; }
-    .avatar.lg{ width:170px; height:170px; }
+    .avatar.lg{ width:190px; height:270px; }
   }
 </style>
 </head>
@@ -333,6 +479,11 @@
 <div class="bio-page" id="view-bio" style="display:none;">
   <button class="bio-back-btn" id="bioBackBtn">⟵ BACK</button>
   <div class="bio-content">
+    <div class="bio-top-actions">
+      <button class="bio-top-btn" id="bioEmailBtn">📧 EMAIL REPORT</button>
+      <button class="bio-top-btn" id="bioPracticeBtn">📋 PRACTICE REPORT</button>
+    </div>
+
     <div class="bio-photo-wrap">
       <div class="avatar lg" id="bioAvatar"></div>
     </div>
@@ -362,11 +513,57 @@
         <div class="bio-field-label">BIRTHDAY</div>
         <input type="date" class="bio-select" id="bioBirthdayInput">
       </div>
+
+      <div class="bio-field-group">
+        <div class="bio-field-label">EMAIL ADDRESSES</div>
+        <div class="email-list" id="bioEmailList"></div>
+        <div class="email-add-row">
+          <input type="text" class="modal-input" id="bioEmailNew" placeholder="ADD AN EMAIL ADDRESS">
+          <button class="bio-add-btn" id="bioEmailAddBtn">+ ADD</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="assign-section">
+      <div class="bio-field-label">EXERCISES</div>
+      <div class="assign-list" id="bioExerciseList"></div>
+      <div class="assign-add-row">
+        <button class="assign-add-btn" id="bioExerciseNewBtn">+ NEW EXERCISE</button>
+        <button class="assign-add-btn lib" id="bioExerciseLibBtn">+ FROM LIBRARY</button>
+      </div>
+    </div>
+
+    <div class="assign-section">
+      <div class="bio-field-label">SONGS WE'RE WORKING ON</div>
+      <div class="assign-list" id="bioSongList"></div>
+      <div class="assign-add-row">
+        <button class="assign-add-btn" id="bioSongNewBtn">+ NEW SONG</button>
+        <button class="assign-add-btn lib" id="bioSongLibBtn">+ FROM LIBRARY</button>
+      </div>
+    </div>
+
+    <div class="assign-section">
+      <div class="bio-field-label">COMPLETED REPERTOIRE</div>
+      <div class="assign-list" id="bioRepertoireList"></div>
+    </div>
+
+    <div class="assign-section">
+      <div class="bio-field-label">SET ASIDE</div>
+      <div class="assign-list" id="bioSetAsideList"></div>
     </div>
 
     <button class="add-student-btn" id="bioAddDoneBtn" style="display:none;">+ ADD STUDENT</button>
     <button class="bio-delete-btn" id="bioDeleteBtn">⌫ DELETE STUDENT</button>
+
+    <div class="history-section">
+      <div class="bio-field-label">PRACTICE REPORT HISTORY</div>
+      <div class="history-grid" id="bioHistoryGrid"></div>
+    </div>
   </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" style="display:none;">
+  <div class="modal-box" id="modalBox"></div>
 </div>
 
 <script>
@@ -381,6 +578,33 @@
   const STORE_KEY = "lessonTracker_v1";
   const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
   const DEFAULT_INSTRUMENTS = ["Keyboard / Piano","Acoustic Guitar","Electric Guitar","Voice","Drums","Bass Guitar","Violin","Ukulele"];
+  const REPS_TARGETS = [10, 25, 100, 250, 1000, "N/A"];
+  // Index matches the practice level (1-7); index 0 is unused so PRACTICE_LEVELS[level] works directly.
+  const PRACTICE_LEVELS = [
+    null,
+    { level: 1, label: "1 - Didn't practice at all this week.", emoji: "😢", color: "#5a6366" },
+    { level: 2, label: "2 - Made some music but didn't practice.", emoji: "🙁", color: "#6f7a7c" },
+    { level: 3, label: "3 - Practiced once this week.", emoji: "😕", color: "#8f9a9c" },
+    { level: 4, label: "4 - Practiced 2-3 days. Made some progress.", emoji: "😐", color: "#7fadb0" },
+    { level: 5, label: "5 - Lots Of Practice! Good Progress.", emoji: "🙂", color: "#5bc9c9" },
+    { level: 6, label: "6 - Amazing Week! I'm So Much Better Now!", emoji: "😄", color: "#35e6e0" },
+    { level: 7, label: "7 - One of my best practice weeks ever!", emoji: "😁", color: "#00fff2" },
+  ];
+
+  function ensureStudentDefaults(s){
+    if(typeof s.name !== "string") s.name = "";
+    if(typeof s.day !== "string") s.day = "";
+    if(typeof s.instrument !== "string") s.instrument = "";
+    if(typeof s.birthday !== "string") s.birthday = "";
+    if(s.photoFile === undefined) s.photoFile = null;
+    if(!Array.isArray(s.emails)) s.emails = [];
+    if(!Array.isArray(s.exercises)) s.exercises = [];
+    if(!Array.isArray(s.songsWorking)) s.songsWorking = [];
+    if(!Array.isArray(s.repertoire)) s.repertoire = [];
+    if(!Array.isArray(s.setAside)) s.setAside = [];
+    if(!Array.isArray(s.practiceReports)) s.practiceReports = [];
+    return s;
+  }
 
   function loadData(){
     try{
@@ -393,11 +617,14 @@
         if(!Array.isArray(parsed.dayOptions) || parsed.dayOptions.length === 0){
           parsed.dayOptions = DAY_NAMES.slice();
         }
+        if(!Array.isArray(parsed.library)) parsed.library = [];
+        if(!Array.isArray(parsed.excuseBank)) parsed.excuseBank = [];
         if(!Array.isArray(parsed.students)) parsed.students = [];
+        parsed.students.forEach(ensureStudentDefaults);
         return parsed;
       }
     }catch(err){ console.error("Could not load saved roster:", err); }
-    return { students: [], instrumentOptions: DEFAULT_INSTRUMENTS.slice(), dayOptions: DAY_NAMES.slice() };
+    return { students: [], instrumentOptions: DEFAULT_INSTRUMENTS.slice(), dayOptions: DAY_NAMES.slice(), library: [], excuseBank: [] };
   }
   let data = loadData();
 
@@ -432,6 +659,26 @@
     next.setHours(0,0,0,0);
     if(next < today) next = new Date(today.getFullYear() + 1, bday.getMonth(), bday.getDate());
     return Math.round((next - today) / 86400000);
+  }
+
+  // Local (not UTC) y/m/d — avoids toISOString's timezone-shift surprises for date keys.
+  function toLocalISODate(date){
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function getWeekStartISO(date = new Date()){
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - d.getDay()); // Sunday-Saturday week
+    return toLocalISODate(d);
+  }
+
+  function formatDateHuman(iso){
+    const d = new Date(iso + "T00:00:00");
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
 
   /* ---------------------------------------------------------------------
@@ -702,10 +949,28 @@
   }
 
   function escapeHtml(str){
-    const div = document.createElement("div");
-    div.textContent = str || "";
-    return div.innerHTML;
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
+
+  /* ---------------------------------------------------------------------
+     MODAL — one reusable overlay, content injected per use.
+     --------------------------------------------------------------------- */
+  function openModal(html){
+    document.getElementById("modalBox").innerHTML = html;
+    document.getElementById("modalBackdrop").style.display = "flex";
+  }
+  function closeModal(){
+    document.getElementById("modalBackdrop").style.display = "none";
+    document.getElementById("modalBox").innerHTML = "";
+  }
+  document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+    if(e.target.id === "modalBackdrop") closeModal();
+  });
 
   /* ---------------------------------------------------------------------
      ROSTER — full list, drag-to-reorder (order persists), add / delete.
@@ -783,7 +1048,7 @@
   }
 
   document.getElementById("addStudentBtn").addEventListener("click", () => {
-    const student = { id: uid(), name: "", day: "", instrument: "", birthday: "", photoFile: null };
+    const student = ensureStudentDefaults({ id: uid() });
     data.students.push(student);
     saveData();
     openBio(student.id, "roster", true);
@@ -832,11 +1097,14 @@
       else avatar.innerHTML = `<span class="initials">${initials(student.name)}</span><span class="add-hint">⊕<br>ADD PHOTO</span>`;
     });
 
+    renderBioLists(student);
+
     document.getElementById("view-bio").style.display = "block";
     window.scrollTo(0, 0);
   }
 
   function closeBio(){
+    closeModal();
     document.getElementById("view-bio").style.display = "none";
     bioStudentId = null;
     showView(bioReturnTo);
@@ -928,6 +1196,391 @@
     saveData();
     closeBio();
   });
+
+  /* ---------------------------------------------------------------------
+     BIO: EMAIL ADDRESSES
+     --------------------------------------------------------------------- */
+  function renderEmailList(student){
+    const list = document.getElementById("bioEmailList");
+    list.innerHTML = "";
+    if(student.emails.length === 0){
+      list.innerHTML = `<div class="assign-empty">No email addresses yet.</div>`;
+      return;
+    }
+    student.emails.forEach((email, index) => {
+      const row = document.createElement("div");
+      row.className = "email-row";
+      row.innerHTML = `<span>${escapeHtml(email)}</span><button class="roster-del-btn" title="Remove email">×</button>`;
+      row.querySelector("button").addEventListener("click", () => {
+        student.emails.splice(index, 1);
+        saveData();
+        renderEmailList(student);
+      });
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById("bioEmailAddBtn").addEventListener("click", () => {
+    const student = currentBioStudent();
+    if(!student) return;
+    const input = document.getElementById("bioEmailNew");
+    const value = input.value.trim();
+    if(!value) return;
+    if(!student.emails.some(e => e.toLowerCase() === value.toLowerCase())) student.emails.push(value);
+    saveData();
+    input.value = "";
+    renderEmailList(student);
+  });
+  document.getElementById("bioEmailNew").addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){ e.preventDefault(); document.getElementById("bioEmailAddBtn").click(); }
+  });
+
+  /* ---------------------------------------------------------------------
+     BIO: EXERCISES / SONGS / REPERTOIRE / SET ASIDE
+     Each list holds self-contained instances: { id, title, instrument,
+     targetReps, currentReps }. "New" also saves a reusable copy in
+     data.library so it can be found again later from any student.
+     --------------------------------------------------------------------- */
+  function renderBioLists(student){
+    if(!student) return;
+    renderEmailList(student);
+    renderAssignSection("bioExerciseList", student.exercises, "exercise");
+    renderAssignSection("bioSongList", student.songsWorking, "song");
+    renderAssignSection("bioRepertoireList", student.repertoire, "repertoire");
+    renderAssignSection("bioSetAsideList", student.setAside, "setAside");
+    renderHistoryGrid(student);
+    updatePracticeButtonState(student);
+  }
+
+  function renderAssignSection(containerId, list, kind){
+    const container = document.getElementById(containerId);
+    container.innerHTML = "";
+    if(list.length === 0){
+      container.innerHTML = `<div class="assign-empty">Nothing here yet.</div>`;
+      return;
+    }
+    list.forEach(item => container.appendChild(buildAssignRow(item, list, kind)));
+  }
+
+  function buildAssignRow(item, list, kind){
+    const row = document.createElement("div");
+    row.className = "assign-row";
+
+    const isNA = item.targetReps === "N/A";
+    const pct = isNA ? 0 : Math.min(100, Math.round((item.currentReps / item.targetReps) * 100));
+
+    const movesHtml = kind === "song" ? `
+      <button class="assign-move-btn" data-move="repertoire">→ REPERTOIRE</button>
+      <button class="assign-move-btn" data-move="setAside">→ SET ASIDE</button>
+    ` : "";
+
+    row.innerHTML = `
+      <div class="assign-row-head">
+        <div class="assign-info">
+          <div class="assign-title">${escapeHtml(item.title)}</div>
+          <div class="assign-inst">${escapeHtml(item.instrument || "")}</div>
+        </div>
+        <div class="assign-actions">
+          ${movesHtml}
+          <button class="roster-del-btn" title="Remove">×</button>
+        </div>
+      </div>
+      ${isNA ? "" : `
+      <div class="assign-reps-row">
+        <input type="number" min="0" class="assign-reps-input" value="${item.currentReps}">
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+        <div class="assign-reps-target">/ ${escapeHtml(String(item.targetReps))}</div>
+      </div>`}
+    `;
+
+    if(!isNA){
+      row.querySelector(".assign-reps-input").addEventListener("change", (e) => {
+        let val = parseInt(e.target.value, 10);
+        if(isNaN(val) || val < 0) val = 0;
+        item.currentReps = val;
+        saveData();
+        renderBioLists(currentBioStudent());
+      });
+    }
+
+    row.querySelector(".roster-del-btn").addEventListener("click", () => {
+      const idx = list.indexOf(item);
+      if(idx !== -1) list.splice(idx, 1);
+      saveData();
+      renderBioLists(currentBioStudent());
+    });
+
+    row.querySelectorAll(".assign-move-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const student = currentBioStudent();
+        const idx = list.indexOf(item);
+        if(idx !== -1) list.splice(idx, 1);
+        const target = btn.dataset.move === "repertoire" ? student.repertoire : student.setAside;
+        target.push(item);
+        saveData();
+        renderBioLists(student);
+      });
+    });
+
+    return row;
+  }
+
+  function openNewItemModal(kind, listKey){
+    const label = kind === "exercise" ? "NEW EXERCISE" : "NEW SONG";
+    openModal(`
+      <button class="modal-close-btn" id="modalCloseBtn">×</button>
+      <h3>${label}</h3>
+      <div class="modal-field-label">TITLE</div>
+      <input type="text" class="modal-input" id="newItemTitle" placeholder="TITLE" style="text-transform:none;">
+      <div class="modal-field-label">INSTRUMENT</div>
+      <select class="modal-input modal-select" id="newItemInstrument"></select>
+      <div class="modal-field-label">TARGET REPS</div>
+      <div class="reps-btn-group" id="newItemRepsGroup"></div>
+      <div class="modal-actions">
+        <button class="modal-btn" id="newItemConfirmBtn">+ ADD</button>
+      </div>
+    `);
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+
+    const instSel = document.getElementById("newItemInstrument");
+    instSel.innerHTML = data.instrumentOptions.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join("");
+
+    let selectedReps = REPS_TARGETS[0];
+    const repsGroup = document.getElementById("newItemRepsGroup");
+    REPS_TARGETS.forEach(target => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "reps-btn" + (target === selectedReps ? " selected" : "");
+      btn.textContent = target;
+      btn.addEventListener("click", () => {
+        selectedReps = target;
+        repsGroup.querySelectorAll(".reps-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+      });
+      repsGroup.appendChild(btn);
+    });
+
+    document.getElementById("newItemConfirmBtn").addEventListener("click", () => {
+      const title = document.getElementById("newItemTitle").value.trim();
+      if(!title){ alert("Give it a title first."); return; }
+      const instrument = instSel.value;
+      data.library.push({ id: uid(), title, instrument, targetReps: selectedReps, kind });
+      const student = currentBioStudent();
+      student[listKey].push({ id: uid(), title, instrument, targetReps: selectedReps, currentReps: 0 });
+      saveData();
+      renderBioLists(student);
+      closeModal();
+    });
+  }
+
+  function openLibraryModal(kind, listKey){
+    const label = kind === "exercise" ? "ADD EXERCISE FROM LIBRARY" : "ADD SONG FROM LIBRARY";
+    openModal(`
+      <button class="modal-close-btn" id="modalCloseBtn">×</button>
+      <h3>${label}</h3>
+      <input type="text" class="modal-input" id="libSearchInput" placeholder="SEARCH BY TITLE..." style="text-transform:none;">
+      <div class="lib-results" id="libResults"></div>
+    `);
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+
+    function renderResults(){
+      const query = document.getElementById("libSearchInput").value.trim().toLowerCase();
+      const results = data.library.filter(it => it.kind === kind && (!query || it.title.toLowerCase().includes(query)));
+      const container = document.getElementById("libResults");
+      container.innerHTML = "";
+      if(results.length === 0){
+        container.innerHTML = `<div class="lib-empty">No ${kind === "exercise" ? "exercises" : "songs"} found${query ? " for that search" : " yet — create one with “+ NEW” first"}.</div>`;
+        return;
+      }
+      results.forEach(libItem => {
+        const row = document.createElement("div");
+        row.className = "lib-result-row";
+        row.innerHTML = `
+          <div>
+            <div class="lib-result-title">${escapeHtml(libItem.title)}</div>
+            <div class="lib-result-meta">${escapeHtml(libItem.instrument || "")} · TARGET ${escapeHtml(String(libItem.targetReps))}</div>
+          </div>
+          <span>+ ADD</span>
+        `;
+        row.addEventListener("click", () => {
+          const student = currentBioStudent();
+          student[listKey].push({ id: uid(), title: libItem.title, instrument: libItem.instrument, targetReps: libItem.targetReps, currentReps: 0 });
+          saveData();
+          renderBioLists(student);
+          row.classList.add("added");
+          row.querySelector("span").textContent = "✓ ADDED";
+        });
+        container.appendChild(row);
+      });
+    }
+    document.getElementById("libSearchInput").addEventListener("input", renderResults);
+    renderResults();
+  }
+
+  document.getElementById("bioExerciseNewBtn").addEventListener("click", () => openNewItemModal("exercise", "exercises"));
+  document.getElementById("bioExerciseLibBtn").addEventListener("click", () => openLibraryModal("exercise", "exercises"));
+  document.getElementById("bioSongNewBtn").addEventListener("click", () => openNewItemModal("song", "songsWorking"));
+  document.getElementById("bioSongLibBtn").addEventListener("click", () => openLibraryModal("song", "songsWorking"));
+
+  /* ---------------------------------------------------------------------
+     BIO: EMAIL REPORT (mailto)
+     --------------------------------------------------------------------- */
+  function buildLessonReportEmail(student){
+    const firstName = (student.name || "").trim().split(/\s+/)[0] || "there";
+    const subject = `Lesson Report (${new Date().toLocaleDateString("en-US")}).`;
+
+    const sortedReports = student.practiceReports.slice().sort((a, b) => a.weekStart.localeCompare(b.weekStart));
+    const latest = sortedReports[sortedReports.length - 1] || null;
+
+    let body = `Hey ${firstName}!\n\n`;
+
+    if(latest){
+      const levelInfo = PRACTICE_LEVELS[latest.level];
+      body += `You reported this level of practice this past week: \n${levelInfo ? levelInfo.label : ""}\n`;
+      if(latest.excuse && latest.excuse.trim()){
+        body += `And said, "${latest.excuse.trim()}"\n`;
+      }
+      body += `\n`;
+    }
+
+    body += `Here's what we're working on this week:\n\n`;
+
+    if(student.exercises.length){
+      body += `Exercises \n`;
+      student.exercises.forEach(item => { body += `${item.title}\n`; });
+      body += `\n`;
+    }
+    if(student.songsWorking.length){
+      body += `Songs \n`;
+      student.songsWorking.forEach(item => { body += `${item.title}\n`; });
+      body += `\n`;
+    }
+    if(student.repertoire.length){
+      body += `Here's our finished repertoire:\n`;
+      student.repertoire.forEach(item => { body += `${item.title}\n`; });
+      body += `\n`;
+    }
+
+    body += `Thanks for the joy of being your teacher!\n\nGrace and peace, \nPeter Webb\n269-569-4175\npeter@worshipartskalamazoo.com`;
+
+    return { subject, body };
+  }
+
+  document.getElementById("bioEmailBtn").addEventListener("click", () => {
+    const student = currentBioStudent();
+    if(!student) return;
+    if(student.emails.length === 0){
+      alert("Add at least one email address first.");
+      return;
+    }
+    const { subject, body } = buildLessonReportEmail(student);
+    window.location.href = `mailto:${student.emails.join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+
+  /* ---------------------------------------------------------------------
+     BIO: PRACTICE REPORT (weekly check-in + history grid)
+     --------------------------------------------------------------------- */
+  function hasReportedThisWeek(student){
+    const weekStart = getWeekStartISO();
+    return student.practiceReports.some(r => r.weekStart === weekStart);
+  }
+
+  function updatePracticeButtonState(student){
+    document.getElementById("bioPracticeBtn").classList.toggle("due", !hasReportedThisWeek(student));
+  }
+
+  function renderHistoryGrid(student){
+    const grid = document.getElementById("bioHistoryGrid");
+    grid.innerHTML = "";
+    if(student.practiceReports.length === 0){
+      grid.innerHTML = `<div class="history-empty">No practice reports yet.</div>`;
+      return;
+    }
+    const sorted = student.practiceReports.slice().sort((a, b) => a.weekStart.localeCompare(b.weekStart));
+    sorted.forEach(report => {
+      const info = PRACTICE_LEVELS[report.level];
+      const cell = document.createElement("div");
+      cell.className = "history-cell";
+      if(info){
+        cell.style.borderColor = info.color;
+        cell.style.boxShadow = `0 0 8px ${info.color}55`;
+      }
+      cell.textContent = info ? info.emoji : "?";
+      cell.title = `Week of ${formatDateHuman(report.weekStart)}${report.excuse ? " — " + report.excuse : ""}`;
+      grid.appendChild(cell);
+    });
+  }
+
+  function openPracticeReportModal(){
+    const student = currentBioStudent();
+    if(!student) return;
+    const weekStart = getWeekStartISO();
+    const existing = student.practiceReports.find(r => r.weekStart === weekStart);
+    let selectedLevel = existing ? existing.level : null;
+
+    const facesHtml = PRACTICE_LEVELS.slice(1).map(info => `
+      <button type="button" class="face-btn${info.level === selectedLevel ? " selected" : ""}" data-level="${info.level}" style="color:${info.color}; border-color:${info.level === selectedLevel ? info.color : "var(--line)"};">
+        <span class="emoji">${info.emoji}</span>
+        <span class="lvl">${info.level}</span>
+      </button>
+    `).join("");
+
+    const excuseChipsHtml = data.excuseBank.map((ex, index) =>
+      `<div class="excuse-chip" data-index="${index}">${escapeHtml(ex)}</div>`
+    ).join("");
+
+    openModal(`
+      <button class="modal-close-btn" id="modalCloseBtn">×</button>
+      <h3>PRACTICE REPORT — WEEK OF ${formatDateHuman(weekStart)}</h3>
+      <div class="face-grid" id="faceGrid">${facesHtml}</div>
+      <div class="modal-field-label">EXCUSE (OPTIONAL)</div>
+      <textarea class="modal-input" id="practiceExcuseInput" rows="2" style="resize:vertical; text-transform:none;">${escapeHtml(existing ? existing.excuse || "" : "")}</textarea>
+      ${excuseChipsHtml ? `<div class="excuse-chips">${excuseChipsHtml}</div>` : ""}
+      <div class="excuse-example">e.g. "My dog ate my music sheets."</div>
+      <div class="modal-actions">
+        <button class="modal-btn" id="practiceSubmitBtn">SUBMIT REPORT</button>
+      </div>
+    `);
+
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+
+    document.querySelectorAll("#faceGrid .face-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedLevel = Number(btn.dataset.level);
+        document.querySelectorAll("#faceGrid .face-btn").forEach(b => {
+          const lvl = Number(b.dataset.level);
+          const info = PRACTICE_LEVELS[lvl];
+          b.classList.toggle("selected", lvl === selectedLevel);
+          b.style.borderColor = lvl === selectedLevel ? info.color : "var(--line)";
+        });
+      });
+    });
+
+    document.querySelectorAll(".excuse-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.getElementById("practiceExcuseInput").value = data.excuseBank[Number(chip.dataset.index)] || "";
+      });
+    });
+
+    document.getElementById("practiceSubmitBtn").addEventListener("click", () => {
+      if(!selectedLevel){ alert("Pick a face first."); return; }
+      const excuse = document.getElementById("practiceExcuseInput").value.trim();
+      if(existing){
+        existing.level = selectedLevel;
+        existing.excuse = excuse;
+      }else{
+        student.practiceReports.push({ weekStart, level: selectedLevel, excuse });
+      }
+      if(excuse && !data.excuseBank.some(e => e.toLowerCase() === excuse.toLowerCase())){
+        data.excuseBank.push(excuse);
+      }
+      saveData();
+      renderBioLists(student);
+      closeModal();
+    });
+  }
+
+  document.getElementById("bioPracticeBtn").addEventListener("click", openPracticeReportModal);
 
   /* ---------------------------------------------------------------------
      ADMIN — add / rename / delete instruments, add / delete lesson days.
