@@ -312,6 +312,8 @@
     border-radius:4px; cursor:pointer; letter-spacing:1px; transition: all .15s;
   }
   .modal-btn:hover{ background: var(--good); color:#04060a; box-shadow:0 0 10px var(--good); }
+  .modal-btn.secondary{ border-color: var(--cyan); color: var(--cyan); }
+  .modal-btn.secondary:hover{ background: var(--cyan); color:#04060a; box-shadow:0 0 10px var(--cyan); }
 
   .reps-btn-group{ display:flex; gap:6px; flex-wrap:wrap; }
   .reps-btn{
@@ -1466,6 +1468,60 @@
     return { subject, body };
   }
 
+  // Clipboard API needs a secure-ish context and can be flaky from a local file —
+  // fall back to the old hidden-textarea + execCommand trick if it rejects.
+  async function copyTextToClipboard(text){
+    try{
+      await navigator.clipboard.writeText(text);
+      return true;
+    }catch(err){
+      try{
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }catch(err2){
+        return false;
+      }
+    }
+  }
+
+  function openEmailPreviewModal(student){
+    const { subject, body } = buildLessonReportEmail(student);
+    const mailto = `mailto:${student.emails.join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    openModal(`
+      <button class="modal-close-btn" id="modalCloseBtn">×</button>
+      <h3>LESSON REPORT EMAIL</h3>
+      <div class="modal-field-label">TO</div>
+      <div class="modal-input" style="text-transform:none; cursor:default;">${escapeHtml(student.emails.join(", "))}</div>
+      <div class="modal-field-label">SUBJECT</div>
+      <div class="modal-input" style="text-transform:none; cursor:default;">${escapeHtml(subject)}</div>
+      <div class="modal-field-label">MESSAGE</div>
+      <textarea class="modal-input" id="emailPreviewBody" rows="12" style="text-transform:none; resize:vertical;" readonly>${escapeHtml(body)}</textarea>
+      <div class="modal-actions">
+        <button class="modal-btn" id="emailCopyBtn">📋 COPY TEXT</button>
+        <button class="modal-btn secondary" id="emailOpenBtn">✉ OPEN IN MAIL APP</button>
+      </div>
+    `);
+
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+    document.getElementById("emailOpenBtn").addEventListener("click", () => {
+      window.location.href = mailto;
+    });
+    document.getElementById("emailCopyBtn").addEventListener("click", async () => {
+      const ok = await copyTextToClipboard(`Subject: ${subject}\n\n${body}`);
+      const btn = document.getElementById("emailCopyBtn");
+      btn.textContent = ok ? "✓ COPIED" : "COULD NOT COPY";
+      setTimeout(() => { btn.textContent = "📋 COPY TEXT"; }, 1800);
+    });
+  }
+
   document.getElementById("bioEmailBtn").addEventListener("click", () => {
     const student = currentBioStudent();
     if(!student) return;
@@ -1473,8 +1529,7 @@
       alert("Add at least one email address first.");
       return;
     }
-    const { subject, body } = buildLessonReportEmail(student);
-    window.location.href = `mailto:${student.emails.join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    openEmailPreviewModal(student);
   });
 
   /* ---------------------------------------------------------------------
