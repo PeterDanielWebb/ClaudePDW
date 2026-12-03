@@ -33,9 +33,13 @@
     overflow-x: hidden;
   }
   body::before{
+    /* No mix-blend-mode here: blending a full-viewport fixed layer against
+       scrolling content forces the browser to recomposite it every frame,
+       which is the main cause of sluggish scrolling. Plain alpha-blended
+       lines look almost identical at this opacity and composite once. */
     content:""; position: fixed; inset:0; pointer-events: none;
     background: repeating-linear-gradient(to bottom, rgba(0,255,242,0.025) 0px, rgba(0,255,242,0.025) 1px, transparent 1px, transparent 3px);
-    mix-blend-mode: screen; z-index: 999;
+    z-index: 999;
   }
   body::after{
     content:""; position: fixed; inset:0; pointer-events:none;
@@ -518,7 +522,10 @@
     letter-spacing:1px;
   }
   .prayer-strip-body{ flex:1; min-width:0; }
-  .prayer-strip-name{ font-size:11px; color: var(--muted); letter-spacing:1px; margin-bottom:4px; }
+  .prayer-strip-name{
+    font-size:15px; font-weight:700; color: var(--cyan); letter-spacing:1.5px; margin-bottom:6px;
+    font-family:'Orbitron',sans-serif; text-shadow:0 0 6px rgba(0,255,242,0.35);
+  }
   .prayer-strip-text{ font-size:16px; color: var(--text); letter-spacing:0.3px; text-transform:none; overflow-wrap:anywhere; }
 
   /* ===== TO DO PAGE ===== */
@@ -637,6 +644,11 @@
       <div class="bio-field-label">BODY &nbsp;(TOKENS: {{firstName}} {{practiceReportSection}} {{exercisesSection}} {{songsSection}} {{repertoireSection}})</div>
       <textarea class="admin-field" id="adminEmailBodyTemplate" rows="16" style="text-transform:none; width:100%; resize:vertical; margin-bottom:12px;"></textarea>
       <button class="bio-delete-btn" id="adminEmailTemplateResetBtn" style="margin-top:0;">RESET TEMPLATE TO DEFAULT</button>
+    </div>
+    <div class="admin-section">
+      <h2>PHOTO SIZE</h2>
+      <div class="backup-desc">New photo uploads are automatically resized to stay under 1MB. Use this to shrink any existing photos (in your connected folder) that are still over 1MB.</div>
+      <button class="folder-btn" id="optimizePhotosBtn">OPTIMIZE EXISTING PHOTOS</button>
     </div>
     <div class="admin-section">
       <h2>RESTORE FROM BACKUP</h2>
@@ -932,9 +944,57 @@ peter@worshipartskalamazoo.com`;
   const HANDLE_STORE = "handles";
   const HANDLE_KEY = "photoDir";
 
+  const PHOTO_MAX_BYTES = 1024 * 1024; // photos get downscaled/recompressed to stay under this
+
   let photoDirHandle = null;
   let photoDirStatus = PHOTO_DIR_SUPPORTED ? "disconnected" : "unsupported"; // disconnected | needs-permission | connected | unsupported
   const photoUrlCache = new Map(); // filename -> object URL
+
+  // Downscales and/or recompresses an image blob as JPEG until it's under
+  // maxBytes, returning the original blob unchanged if it's small enough
+  // already (or if it can't be decoded, e.g. an unsupported format).
+  async function shrinkImageBlob(sourceBlob, maxBytes){
+    if(sourceBlob.size <= maxBytes) return sourceBlob;
+    let bitmap;
+    try{
+      bitmap = await createImageBitmap(sourceBlob);
+    }catch(err){
+      console.error("Could not decode image for resizing — keeping it as-is:", err);
+      return sourceBlob;
+    }
+    const MAX_DIM = 1600;
+    const scale = Math.min(1, MAX_DIM / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+    const toBlob = (quality) => new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+
+    let quality = 0.85;
+    let result = await toBlob(quality);
+    while(result && result.size > maxBytes && quality > 0.4){
+      quality -= 0.15;
+      result = await toBlob(quality);
+    }
+    // Still too big at the quality floor — shrink the dimensions further too.
+    let shrinkPasses = 0;
+    while(result && result.size > maxBytes && Math.max(canvas.width, canvas.height) > 500 && shrinkPasses < 3){
+      const newW = Math.max(1, Math.round(canvas.width * 0.7));
+      const newH = Math.max(1, Math.round(canvas.height * 0.7));
+      const smaller = document.createElement("canvas");
+      smaller.width = newW;
+      smaller.height = newH;
+      smaller.getContext("2d").drawImage(canvas, 0, 0, newW, newH);
+      canvas.width = newW;
+      canvas.height = newH;
+      ctx.drawImage(smaller, 0, 0);
+      result = await toBlob(0.75);
+      shrinkPasses++;
+    }
+    return result || sourceBlob;
+  }
 
   function openHandleDB(){
     return new Promise((resolve, reject) => {
@@ -1040,12 +1100,16 @@ peter@worshipartskalamazoo.com`;
       alert("Connect a photo folder first (bottom of the Dashboard).");
       return false;
     }
-    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const toSave = await shrinkImageBlob(file, PHOTO_MAX_BYTES);
+    const wasShrunk = toSave !== file;
+    // A shrunk photo is always re-encoded as JPEG, so its extension has to
+    // match even if the original was a PNG or something else.
+    const ext = wasShrunk ? "jpg" : ((file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg");
     const filename = `${slugify(student.name)}-${student.id.slice(0,8)}-${Date.now()}.${ext}`;
     try{
       const fileHandle = await photoDirHandle.getFileHandle(filename, { create: true });
       const writable = await fileHandle.createWritable();
-      await writable.write(file);
+      await writable.write(toSave);
       await writable.close();
     }catch(err){
       console.error("Could not save photo to folder:", err);
@@ -1064,6 +1128,62 @@ peter@worshipartskalamazoo.com`;
     student.photoFile = filename;
     syncLinkedFields(student);
     saveData();
+  }
+
+  // Shrinks every already-saved photo over PHOTO_MAX_BYTES in the connected
+  // folder — covers photos uploaded before auto-resizing existed. A photo
+  // that isn't already a .jpg gets renamed to one (shrinking always
+  // re-encodes as JPEG), so every reference to its old filename is updated.
+  async function optimizeExistingPhotos(){
+    if(photoDirStatus !== "connected"){
+      alert("Connect your photo folder first (bottom of the Dashboard).");
+      return;
+    }
+    const filenames = new Set();
+    data.students.forEach(s => s.photos.forEach(f => filenames.add(f)));
+    if(filenames.size === 0){
+      alert("No photos found to check.");
+      return;
+    }
+
+    let resized = 0, alreadySmall = 0, failed = 0;
+    for(const filename of filenames){
+      try{
+        const fileHandle = await photoDirHandle.getFileHandle(filename);
+        const file = await fileHandle.getFile();
+        if(file.size <= PHOTO_MAX_BYTES){ alreadySmall++; continue; }
+
+        const shrunk = await shrinkImageBlob(file, PHOTO_MAX_BYTES);
+        if(shrunk === file){ failed++; continue; }
+
+        const currentExt = (filename.split(".").pop() || "").toLowerCase();
+        if(currentExt === "jpg" || currentExt === "jpeg"){
+          const writable = await fileHandle.createWritable();
+          await writable.write(shrunk);
+          await writable.close();
+        }else{
+          const newFilename = filename.replace(/\.[a-z0-9]+$/i, "") + ".jpg";
+          const newHandle = await photoDirHandle.getFileHandle(newFilename, { create: true });
+          const writable = await newHandle.createWritable();
+          await writable.write(shrunk);
+          await writable.close();
+          await photoDirHandle.removeEntry(filename);
+          data.students.forEach(s => {
+            s.photos = s.photos.map(f => f === filename ? newFilename : f);
+            if(s.photoFile === filename) s.photoFile = newFilename;
+          });
+        }
+        resized++;
+      }catch(err){
+        console.error(`Could not optimize photo "${filename}":`, err);
+        failed++;
+      }
+    }
+
+    saveData();
+    photoUrlCache.clear();
+    alert(`Checked ${filenames.size} photo${filenames.size === 1 ? "" : "s"}: ${resized} resized, ${alreadySmall} already under 1MB${failed ? `, ${failed} couldn't be resized (see console)` : ""}.`);
+    renderCurrentView();
   }
 
   async function getPhotoURL(filename){
@@ -1324,6 +1444,19 @@ peter@worshipartskalamazoo.com`;
     alert(message);
     window.location.reload();
   }
+
+  document.getElementById("optimizePhotosBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("optimizePhotosBtn");
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "OPTIMIZING...";
+    try{
+      await optimizeExistingPhotos();
+    }finally{
+      btn.disabled = false;
+      btn.textContent = originalText;
+    }
+  });
 
   document.getElementById("restoreBtn").addEventListener("click", () => document.getElementById("restoreInput").click());
   document.getElementById("restoreInput").addEventListener("change", async () => {
@@ -2201,6 +2334,12 @@ peter@worshipartskalamazoo.com`;
     updatePracticeButtonState(student);
   }
 
+  // Maps an item kind to the id of the <div> that lists it on the bio page,
+  // so a single list can be re-rendered without touching the other three.
+  function assignContainerId(kind){
+    return { exercise: "bioExerciseList", song: "bioSongList", repertoire: "bioRepertoireList", setAside: "bioSetAsideList" }[kind];
+  }
+
   function renderAssignSection(containerId, list, kind){
     const container = document.getElementById(containerId);
     container.innerHTML = "";
@@ -2264,11 +2403,16 @@ peter@worshipartskalamazoo.com`;
     `;
 
     if(!isNA){
+      // Updates the row's own number/bar in place instead of re-rendering
+      // every list on the page — this is the button clicked most rapidly
+      // and repeatedly (practicing live with a student), so it matters most.
       row.querySelectorAll(".reps-inc-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           item.currentReps += Number(btn.dataset.inc);
           saveData();
-          renderBioLists(currentBioStudent());
+          const newPct = Math.min(100, Math.round((item.currentReps / item.targetReps) * 100));
+          row.querySelector(".assign-reps-count").textContent = item.currentReps;
+          row.querySelector(".progress-fill").style.width = newPct + "%";
         });
       });
     }
@@ -2278,14 +2422,14 @@ peter@worshipartskalamazoo.com`;
       if(next === null) return;
       item.goal = next.trim();
       saveData();
-      renderBioLists(currentBioStudent());
+      row.querySelector(".assign-goal").textContent = item.goal ? item.goal : "No goal set.";
     });
 
     row.querySelector(".roster-del-btn").addEventListener("click", () => {
       const idx = list.indexOf(item);
       if(idx !== -1) list.splice(idx, 1);
       saveData();
-      renderBioLists(currentBioStudent());
+      renderAssignSection(assignContainerId(containerKind), list, containerKind);
     });
 
     row.querySelectorAll(".assign-move-btn").forEach(btn => {
@@ -2294,13 +2438,14 @@ peter@worshipartskalamazoo.com`;
         const idx = list.indexOf(item);
         if(idx !== -1) list.splice(idx, 1);
         const moveTo = btn.dataset.move;
-        let target;
-        if(moveTo === "repertoire") target = student.repertoire;
-        else if(moveTo === "setAside") target = student.setAside;
-        else target = item.kind === "exercise" ? student.exercises : student.songsWorking;
+        let target, targetKind;
+        if(moveTo === "repertoire"){ target = student.repertoire; targetKind = "repertoire"; }
+        else if(moveTo === "setAside"){ target = student.setAside; targetKind = "setAside"; }
+        else{ targetKind = item.kind; target = item.kind === "exercise" ? student.exercises : student.songsWorking; }
         target.push(item);
         saveData();
-        renderBioLists(student);
+        renderAssignSection(assignContainerId(containerKind), list, containerKind);
+        renderAssignSection(assignContainerId(targetKind), target, targetKind);
       });
     });
 
@@ -2365,7 +2510,7 @@ peter@worshipartskalamazoo.com`;
       const student = currentBioStudent();
       student[listKey].push({ id: uid(), title, instruments, targetReps: selectedReps, currentReps: 0, kind, goal, links: [] });
       saveData();
-      renderBioLists(student);
+      renderAssignSection(assignContainerId(kind), student[listKey], kind);
       closeModal();
     });
   }
@@ -2411,7 +2556,7 @@ peter@worshipartskalamazoo.com`;
           row.addEventListener("click", () => {
             student[listKey].push({ id: uid(), title: libItem.title, instruments: libItem.instruments.slice(), targetReps: libItem.targetReps, currentReps: 0, kind: libItem.kind, goal: libItem.goal || "", links: libItem.links.map(l => ({ ...l })) });
             saveData();
-            renderBioLists(student);
+            renderAssignSection(assignContainerId(kind), student[listKey], kind);
             row.classList.add("added");
             row.querySelector("span").textContent = "✓ ADDED";
           });
