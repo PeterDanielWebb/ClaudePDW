@@ -87,7 +87,8 @@
     text-shadow:0 0 6px rgba(255,211,0,0.6); box-shadow:0 0 8px rgba(255,211,0,0.25);
   }
   .day-row-head .count{ font-size:10px; color: var(--muted); margin-left:auto; }
-  .day-row-cards{ display:flex; gap:16px; overflow-x:auto; padding:4px 2px 10px; }
+  .day-row-cards{ display:flex; gap:16px; overflow-x:auto; padding:4px 2px 10px; min-height:40px; border-radius:8px; transition: background .15s, outline .15s; }
+  .day-row-cards.drag-over{ outline:1px dashed var(--cyan); background: rgba(0,255,242,0.04); }
   .day-row-empty{ font-size:10.5px; color: var(--muted); letter-spacing:1px; padding:10px 2px; }
 
   .student-card{
@@ -107,11 +108,12 @@
   .avatar.lg{ width:312px; height:442px; border-width:3px; cursor:pointer; border-radius:14px; flex-direction:column; gap:6px; }
   .avatar.lg .initials{ font-size:48px; }
   .avatar.lg .add-hint{ font-size:9.5px; color: var(--muted); letter-spacing:1px; text-align:center; line-height:1.6; }
-  .avatar.dash{ width:156px; height:156px; border-width:3px; border-radius:10px; }
+  .avatar.dash{ width:150px; height:212px; border-width:3px; border-radius:10px; }
   .avatar.dash .initials{ font-size:40px; }
 
   .student-card .s-name{ font-size:11.5px; text-align:center; color: var(--text); letter-spacing:0.5px; line-height:1.3; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .student-card .s-inst{ font-size:9.5px; text-align:center; color: var(--muted); letter-spacing:0.3px; }
+  .student-card.dragging{ opacity:0.35; }
   .bday-badge{
     position:absolute; top:4px; right:8px; font-family:'Orbitron',sans-serif; font-size:9px; font-weight:700;
     color: var(--gold); border:1px solid var(--gold); border-radius:10px; padding:3px 8px; letter-spacing:0.5px;
@@ -119,9 +121,7 @@
     white-space:nowrap;
   }
 
-  /* ===== ROSTER ===== */
-  .roster-toolbar{ display:flex; justify-content:space-between; align-items:center; margin-top:22px; margin-bottom:14px; }
-  .roster-toolbar h2{ font-size:14px; letter-spacing:2px; color: var(--text); }
+  .dashboard-toolbar{ display:flex; justify-content:flex-end; margin-bottom:18px; }
   .add-student-btn{
     background:#081018; border:1px solid var(--good); color: var(--good);
     font-family:'Orbitron',sans-serif; font-size:11px; font-weight:700; padding:10px 16px;
@@ -129,32 +129,11 @@
   }
   .add-student-btn:hover{ background: var(--good); color:#04060a; box-shadow:0 0 10px var(--good); }
 
-  .roster-list{ display:flex; flex-direction:column; gap:8px; }
-  .roster-row{
-    display:flex; align-items:center; gap:14px; padding:10px 14px; border-radius:6px;
-    background: linear-gradient(180deg, var(--panel), #060a0f); border:1px solid var(--line);
-    transition: border-color .15s, box-shadow .15s;
-  }
-  .roster-row.drag-over{ border-color: var(--cyan); box-shadow:0 0 10px rgba(0,255,242,0.3); }
-  .roster-row.dragging{ opacity:0.35; }
-  .drag-handle{ cursor: grab; color: var(--muted); font-size:16px; user-select:none; flex-shrink:0; }
-  .drag-handle:active{ cursor: grabbing; }
-  .roster-row .avatar{ width:46px; height:46px; }
-  .roster-row .avatar .initials{ font-size:14px; }
-  .roster-row .r-info{ flex:1; cursor:pointer; min-width:0; }
-  .roster-row .r-name{ font-size:12px; color: var(--text); letter-spacing:0.5px; }
-  .roster-row .r-meta{ font-size:9.5px; color: var(--muted); letter-spacing:0.5px; margin-top:2px; }
-  .roster-row .day-chip{
-    font-size:9px; font-family:'Orbitron',sans-serif; font-weight:700; letter-spacing:1px;
-    border:1px solid var(--line); color: var(--muted); border-radius:3px; padding:4px 8px; white-space:nowrap;
-  }
-  .roster-row .day-chip.set{ border-color: var(--cyan); color: var(--cyan); text-shadow:0 0 6px rgba(0,255,242,0.5); }
   .roster-del-btn{
     flex-shrink:0; background:transparent; border:1px solid var(--line); color: var(--muted);
     font-size:13px; width:30px; height:30px; border-radius:50%; cursor:pointer; transition: all .15s;
   }
   .roster-del-btn:hover{ border-color: var(--danger); color: var(--danger); box-shadow:0 0 8px rgba(255,45,85,0.3); }
-  .roster-empty{ color: var(--muted); font-size:11px; letter-spacing:1px; padding: 30px 4px; text-align:center; }
 
   /* ===== ADMIN ===== */
   .admin-section{ margin-top: 22px; }
@@ -366,6 +345,33 @@
   .email-add-row{ display:flex; gap:8px; }
   .email-add-row input{ text-transform:none; }
 
+  /* ===== BIO: PRAYER REQUESTS ===== */
+  .prayer-list{ display:flex; flex-direction:column; gap:8px; }
+  .prayer-row{
+    display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:6px;
+    background: rgba(0,0,0,0.3); cursor:pointer; transition: all .15s;
+  }
+  .prayer-row:hover{ border-color: var(--gold); }
+  .prayer-main{ flex:1; min-width:0; }
+  .prayer-text{ font-size:11.5px; color: var(--text); letter-spacing:0.3px; text-transform:none; overflow-wrap:anywhere; }
+  .prayer-date{ font-size:9px; color: var(--gold); letter-spacing:1px; margin-top:3px; }
+  .prayer-edit-btn{
+    flex-shrink:0; background:transparent; border:1px solid var(--line); color: var(--muted);
+    font-size:12px; width:28px; height:28px; border-radius:50%; cursor:pointer; transition: all .15s;
+  }
+  .prayer-edit-btn:hover{ border-color: var(--gold); color: var(--gold); }
+  .prayer-add-row{ display:flex; gap:8px; }
+  .prayer-add-row input{ text-transform:none; }
+
+  /* ===== BIO: LINKED BIOS ===== */
+  .linked-bios-section{ width:100%; border-top:1px dashed var(--line); padding-top:16px; }
+  .linked-bios-list{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .linked-bio-chip{
+    background:#050a10; border:1px solid var(--cyan); color: var(--cyan);
+    font-size:10.5px; letter-spacing:0.5px; padding:8px 14px; border-radius:20px; cursor:pointer; transition: all .15s;
+  }
+  .linked-bio-chip:hover{ background: var(--cyan); color:#04060a; box-shadow:0 0 10px var(--cyan); }
+
   /* ===== BIO: ASSIGNMENT LISTS (exercises / songs / repertoire / set aside) ===== */
   .assign-section{ width:100%; border-top:1px dashed var(--line); padding-top:16px; display:flex; flex-direction:column; gap:10px; }
   .assign-list{ display:flex; flex-direction:column; gap:8px; }
@@ -435,6 +441,21 @@
   }
   .history-empty{ color: var(--muted); font-size:10.5px; letter-spacing:1px; }
 
+  /* ===== PRAYER PAGE ===== */
+  .prayer-strip-list{ display:flex; flex-direction:column; gap:10px; margin-top:20px; }
+  .prayer-strip{
+    display:flex; align-items:center; gap:18px; padding:16px 20px; border:1px solid var(--line); border-radius:8px;
+    background: linear-gradient(180deg, var(--panel), #060a0f); cursor:pointer; transition: all .15s;
+  }
+  .prayer-strip:hover{ border-color: var(--gold); box-shadow:0 0 10px rgba(255,211,0,0.15); }
+  .prayer-strip-date{
+    flex-shrink:0; width:110px; font-family:'Orbitron',sans-serif; font-size:10.5px; font-weight:700; color: var(--gold);
+    letter-spacing:1px;
+  }
+  .prayer-strip-body{ flex:1; min-width:0; }
+  .prayer-strip-name{ font-size:10px; color: var(--muted); letter-spacing:1px; margin-bottom:4px; }
+  .prayer-strip-text{ font-size:13px; color: var(--text); letter-spacing:0.3px; text-transform:none; overflow-wrap:anywhere; }
+
   footer{ margin-top:40px; text-align:center; color: var(--muted); font-size:10px; letter-spacing:1.5px; }
 
   @media (max-width: 560px){
@@ -453,21 +474,16 @@
     </div>
     <div class="tabs">
       <button class="tab-btn active" id="tabDashboard">DASHBOARD</button>
-      <button class="tab-btn" id="tabRoster">ROSTER</button>
+      <button class="tab-btn" id="tabPrayer">PRAYER</button>
       <button class="tab-btn" id="tabAdmin">ADMIN</button>
     </div>
   </header>
 
   <div class="view active" id="view-dashboard">
-    <div id="dashboardDays"></div>
-  </div>
-
-  <div class="view" id="view-roster">
-    <div class="roster-toolbar">
-      <h2>FULL ROSTER</h2>
+    <div class="dashboard-toolbar">
       <button class="add-student-btn" id="addStudentBtn">+ ADD STUDENT</button>
     </div>
-    <div class="roster-list" id="rosterList"></div>
+    <div id="dashboardDays"></div>
 
     <div class="folder-section">
       <div class="folder-status">
@@ -476,6 +492,10 @@
       </div>
       <button class="folder-btn" id="folderBtn">CONNECT PHOTO FOLDER</button>
     </div>
+  </div>
+
+  <div class="view" id="view-prayer">
+    <div class="prayer-strip-list" id="prayerStripsList"></div>
   </div>
 
   <div class="view" id="view-admin">
@@ -503,9 +523,8 @@
       <textarea class="admin-field" id="adminEmailBodyTemplate" rows="16" style="text-transform:none; width:100%; resize:vertical; margin-bottom:12px;"></textarea>
       <button class="bio-delete-btn" id="adminEmailTemplateResetBtn" style="margin-top:0;">RESET TEMPLATE TO DEFAULT</button>
     </div>
+    <footer>ALL STUDENT PHOTOS ARE READ FROM YOUR CONNECTED FOLDER — NOTHING IS UPLOADED ANYWHERE</footer>
   </div>
-
-  <footer>ALL STUDENT PHOTOS ARE READ FROM YOUR CONNECTED FOLDER — NOTHING IS UPLOADED ANYWHERE</footer>
 </div>
 
 <div class="bio-page" id="view-bio" style="display:none;">
@@ -550,6 +569,15 @@
           </div>
         </div>
 
+        <div class="bio-field-group">
+          <div class="bio-field-label">PRAYER REQUESTS &nbsp;(CLICK ONE TO MARK IT PRAYED FOR TODAY)</div>
+          <div class="prayer-list" id="bioPrayerList"></div>
+          <div class="prayer-add-row">
+            <input type="text" class="modal-input" id="bioPrayerNew" placeholder="ADD A PRAYER REQUEST">
+            <button class="bio-add-btn" id="bioPrayerAddBtn">+ ADD</button>
+          </div>
+        </div>
+
         <div class="assign-section">
           <div class="bio-field-label">EXERCISES</div>
           <div class="assign-list" id="bioExerciseList"></div>
@@ -580,6 +608,12 @@
       </div>
     </div>
 
+    <div class="linked-bios-section" id="bioLinkedSection" style="display:none;">
+      <div class="bio-field-label">OTHER BIOS FOR THIS STUDENT</div>
+      <div class="linked-bios-list" id="bioLinkedList"></div>
+    </div>
+
+    <button class="add-student-btn" id="bioLinkedAddBtn">+ CREATE LINKED BIO (2ND INSTRUMENT)</button>
     <button class="add-student-btn" id="bioAddDoneBtn" style="display:none;">+ ADD STUDENT</button>
     <button class="bio-delete-btn" id="bioDeleteBtn">⌫ DELETE STUDENT</button>
   </div>
@@ -600,6 +634,7 @@
      --------------------------------------------------------------------- */
   const STORE_KEY = "lessonTracker_v1";
   const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const OTHER_DAY = "Other"; // always-present catch-all day row, shown last on the dashboard
   const DEFAULT_INSTRUMENTS = ["Keyboard / Piano","Acoustic Guitar","Electric Guitar","Voice","Drums","Bass Guitar","Violin","Ukulele"];
   const REPS_TARGETS = [10, 25, 100, 250, 1000, "N/A"];
   const DEFAULT_EMAIL_SUBJECT_TEMPLATE = "Lesson Report ({{date}}).";
@@ -638,6 +673,8 @@ peter@worshipartskalamazoo.com`;
     if(!Array.isArray(s.repertoire)) s.repertoire = [];
     if(!Array.isArray(s.setAside)) s.setAside = [];
     if(!Array.isArray(s.practiceReports)) s.practiceReports = [];
+    if(!Array.isArray(s.prayerRequests)) s.prayerRequests = [];
+    if(s.linkedGroupId === undefined) s.linkedGroupId = null;
     return s;
   }
 
@@ -844,7 +881,7 @@ peter@worshipartskalamazoo.com`;
 
   async function setStudentPhoto(student, file){
     if(photoDirStatus !== "connected"){
-      alert("Connect a photo folder first (bottom of the Roster page).");
+      alert("Connect a photo folder first (bottom of the Dashboard).");
       return false;
     }
     const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
@@ -893,34 +930,35 @@ peter@worshipartskalamazoo.com`;
   /* ---------------------------------------------------------------------
      NAVIGATION
      --------------------------------------------------------------------- */
-  let currentView = "dashboard"; // dashboard | roster
+  let currentView = "dashboard"; // dashboard | prayer | admin
   let bioStudentId = null;
   let bioReturnTo = "dashboard";
 
   function showView(name){
     currentView = name;
     document.getElementById("view-dashboard").classList.toggle("active", name === "dashboard");
-    document.getElementById("view-roster").classList.toggle("active", name === "roster");
+    document.getElementById("view-prayer").classList.toggle("active", name === "prayer");
     document.getElementById("view-admin").classList.toggle("active", name === "admin");
     document.getElementById("tabDashboard").classList.toggle("active", name === "dashboard");
-    document.getElementById("tabRoster").classList.toggle("active", name === "roster");
+    document.getElementById("tabPrayer").classList.toggle("active", name === "prayer");
     document.getElementById("tabAdmin").classList.toggle("active", name === "admin");
     renderCurrentView();
   }
 
   function renderCurrentView(){
     if(currentView === "dashboard") renderDashboard();
-    else if(currentView === "roster") renderRoster();
+    else if(currentView === "prayer") renderPrayerPage();
     else if(currentView === "admin") renderAdmin();
   }
 
   document.getElementById("tabDashboard").addEventListener("click", () => showView("dashboard"));
-  document.getElementById("tabRoster").addEventListener("click", () => showView("roster"));
+  document.getElementById("tabPrayer").addEventListener("click", () => showView("prayer"));
   document.getElementById("tabAdmin").addEventListener("click", () => showView("admin"));
 
   /* ---------------------------------------------------------------------
      DASHBOARD — rows per weekday, starting with today, students in
-     their persisted roster order within each day.
+     their persisted order within each day. Drag a card to reorder it or
+     move it to another day; "Other" is a permanent catch-all row.
      --------------------------------------------------------------------- */
   // Recognized weekdays rotate starting from today; any custom (non-calendar) day
   // labels added in Admin are appended after, in the order they're stored.
@@ -933,9 +971,16 @@ peter@worshipartskalamazoo.com`;
     return recognized.concat(custom);
   }
 
+  // Dragging a card between (or within) day rows reassigns its day and/or
+  // its position in the persisted data.students order. Tracked by student id
+  // rather than array index, since each row only shows a filtered subset.
+  let dragStudentId = null;
+
   function buildStudentCard(student){
     const card = document.createElement("div");
     card.className = "student-card";
+    card.draggable = true;
+    card.dataset.studentId = student.id;
     const bdayDays = daysUntilBirthday(student.birthday);
     const bdayBadge = (bdayDays !== null && bdayDays <= 14)
       ? `<div class="bday-badge">${bdayDays === 0 ? "🎂 TODAY!" : `🎂 ${bdayDays}D`}</div>`
@@ -948,7 +993,74 @@ peter@worshipartskalamazoo.com`;
     `;
     fillAvatar(card.querySelector(".avatar"), student);
     card.addEventListener("click", () => openBio(student.id, "dashboard"));
+    card.addEventListener("dragstart", () => {
+      dragStudentId = student.id;
+      card.classList.add("dragging");
+    });
+    card.addEventListener("dragend", () => {
+      card.classList.remove("dragging");
+      document.querySelectorAll(".day-row-cards.drag-over").forEach(el => el.classList.remove("drag-over"));
+      dragStudentId = null;
+    });
     return card;
+  }
+
+  function wireDayRowDropzone(container, dayName){
+    container.addEventListener("dragover", (e) => {
+      if(!dragStudentId) return;
+      e.preventDefault();
+      container.classList.add("drag-over");
+    });
+    container.addEventListener("dragleave", (e) => {
+      if(e.target === container) container.classList.remove("drag-over");
+    });
+    container.addEventListener("drop", (e) => {
+      e.preventDefault();
+      container.classList.remove("drag-over");
+      if(!dragStudentId) return;
+      const dragIndex = data.students.findIndex(s => s.id === dragStudentId);
+      if(dragIndex === -1) return;
+      const [moved] = data.students.splice(dragIndex, 1);
+      moved.day = dayName === OTHER_DAY ? "" : dayName;
+
+      const candidates = [...container.querySelectorAll(".student-card")].filter(card => card.dataset.studentId !== dragStudentId);
+      const afterCard = candidates.find(card => {
+        const box = card.getBoundingClientRect();
+        return e.clientX < box.left + box.width / 2;
+      });
+      if(afterCard){
+        const targetIndex = data.students.findIndex(s => s.id === afterCard.dataset.studentId);
+        data.students.splice(targetIndex, 0, moved);
+      }else{
+        data.students.push(moved);
+      }
+
+      dragStudentId = null;
+      saveData();
+      renderDashboard();
+    });
+  }
+
+  function buildDayRow(container, dayName, studentsForDay, isToday){
+    const row = document.createElement("div");
+    row.className = "day-row";
+
+    const head = document.createElement("div");
+    head.className = "day-row-head";
+    head.innerHTML = `<h2>${escapeHtml(dayName)}</h2>${isToday ? '<span class="today-badge">TODAY</span>' : ""}<span class="count">${studentsForDay.length} STUDENT${studentsForDay.length === 1 ? "" : "S"}</span>`;
+    row.appendChild(head);
+
+    const cards = document.createElement("div");
+    cards.className = "day-row-cards";
+    if(studentsForDay.length === 0){
+      cards.innerHTML = `<div class="day-row-empty">— no lessons scheduled —</div>`;
+    }else{
+      studentsForDay.forEach(student => cards.appendChild(buildStudentCard(student)));
+    }
+    wireDayRowDropzone(cards, dayName);
+    row.appendChild(cards);
+
+    container.appendChild(row);
   }
 
   function renderDashboard(){
@@ -958,45 +1070,52 @@ peter@worshipartskalamazoo.com`;
 
     getOrderedDayList().forEach(dayName => {
       const studentsForDay = data.students.filter(s => s.day === dayName);
-
-      const row = document.createElement("div");
-      row.className = "day-row";
-
-      const head = document.createElement("div");
-      head.className = "day-row-head";
-      head.innerHTML = `<h2>${escapeHtml(dayName)}</h2>${dayName === todayName ? '<span class="today-badge">TODAY</span>' : ""}<span class="count">${studentsForDay.length} STUDENT${studentsForDay.length === 1 ? "" : "S"}</span>`;
-      row.appendChild(head);
-
-      if(studentsForDay.length === 0){
-        const empty = document.createElement("div");
-        empty.className = "day-row-empty";
-        empty.textContent = "— no lessons scheduled —";
-        row.appendChild(empty);
-      }else{
-        const cards = document.createElement("div");
-        cards.className = "day-row-cards";
-        studentsForDay.forEach(student => cards.appendChild(buildStudentCard(student)));
-        row.appendChild(cards);
-      }
-
-      container.appendChild(row);
+      buildDayRow(container, dayName, studentsForDay, dayName === todayName);
     });
 
-    const unassigned = data.students.filter(s => !s.day || !data.dayOptions.includes(s.day));
-    if(unassigned.length > 0){
-      const row = document.createElement("div");
-      row.className = "day-row";
-      row.innerHTML = `<div class="day-row-head"><h2>UNASSIGNED</h2><span class="count">${unassigned.length} STUDENT${unassigned.length === 1 ? "" : "S"}</span></div>`;
-      const cards = document.createElement("div");
-      cards.className = "day-row-cards";
-      unassigned.forEach(student => cards.appendChild(buildStudentCard(student)));
-      row.appendChild(cards);
-      container.appendChild(row);
+    const otherStudents = data.students.filter(s => !s.day || !data.dayOptions.includes(s.day));
+    buildDayRow(container, OTHER_DAY, otherStudents, false);
+  }
+
+  /* ---------------------------------------------------------------------
+     PRAYER PAGE — every prayer request across all students (linked bios
+     share the same requests, so each linked group is only listed once),
+     newest first.
+     --------------------------------------------------------------------- */
+  function renderPrayerPage(){
+    const container = document.getElementById("prayerStripsList");
+    container.innerHTML = "";
+
+    const seenGroups = new Set();
+    const entries = [];
+    data.students.forEach(student => {
+      const groupKey = student.linkedGroupId || student.id;
+      if(seenGroups.has(groupKey)) return;
+      seenGroups.add(groupKey);
+      student.prayerRequests.forEach(req => {
+        entries.push({ studentName: student.name || "Unnamed", text: req.text, date: req.date, studentId: student.id });
+      });
+    });
+
+    if(entries.length === 0){
+      container.innerHTML = `<div class="day-row-empty" style="margin-top:20px;">No prayer requests yet.</div>`;
+      return;
     }
 
-    if(data.students.length === 0){
-      container.innerHTML = `<div class="day-row-empty" style="margin-top:20px;">No students yet — add one from the Roster tab.</div>`;
-    }
+    entries.sort((a, b) => b.date.localeCompare(a.date));
+    entries.forEach(entry => {
+      const strip = document.createElement("div");
+      strip.className = "prayer-strip";
+      strip.innerHTML = `
+        <div class="prayer-strip-date">${formatDateHuman(entry.date)}</div>
+        <div class="prayer-strip-body">
+          <div class="prayer-strip-name">${escapeHtml(entry.studentName)}</div>
+          <div class="prayer-strip-text">${escapeHtml(entry.text)}</div>
+        </div>
+      `;
+      strip.addEventListener("click", () => openBio(entry.studentId, "prayer"));
+      container.appendChild(strip);
+    });
   }
 
   function escapeHtml(str){
@@ -1027,86 +1146,11 @@ peter@worshipartskalamazoo.com`;
     if(e.target.id === "modalBackdrop") closeModal();
   });
 
-  /* ---------------------------------------------------------------------
-     ROSTER — full list, drag-to-reorder (order persists), add / delete.
-     --------------------------------------------------------------------- */
-  let dragFromIndex = null;
-
-  function renderRoster(){
-    const list = document.getElementById("rosterList");
-    list.innerHTML = "";
-
-    if(data.students.length === 0){
-      list.innerHTML = `<div class="roster-empty">No students yet. Click "+ ADD STUDENT" to get started.</div>`;
-    }
-
-    data.students.forEach((student, index) => {
-      const row = document.createElement("div");
-      row.className = "roster-row";
-      row.draggable = true;
-      row.dataset.index = String(index);
-
-      row.innerHTML = `
-        <span class="drag-handle">⠿</span>
-        <div class="avatar"></div>
-        <div class="r-info">
-          <div class="r-name">${escapeHtml(student.name || "UNNAMED")}</div>
-          <div class="r-meta">${escapeHtml(student.instrument || "No instrument set")}</div>
-        </div>
-        <span class="day-chip ${student.day ? "set" : ""}">${student.day ? student.day.slice(0,3).toUpperCase() : "NO DAY"}</span>
-        <button class="roster-del-btn" title="Delete student">×</button>
-      `;
-      fillAvatar(row.querySelector(".avatar"), student);
-
-      row.querySelector(".r-info").addEventListener("click", () => openBio(student.id, "roster"));
-      row.querySelector(".roster-del-btn").addEventListener("click", (e) => {
-        e.stopPropagation();
-        deleteStudent(student.id);
-      });
-
-      row.addEventListener("dragstart", () => {
-        dragFromIndex = index;
-        row.classList.add("dragging");
-      });
-      row.addEventListener("dragend", () => {
-        row.classList.remove("dragging");
-        list.querySelectorAll(".roster-row").forEach(r => r.classList.remove("drag-over"));
-      });
-      row.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        row.classList.add("drag-over");
-      });
-      row.addEventListener("dragleave", () => row.classList.remove("drag-over"));
-      row.addEventListener("drop", (e) => {
-        e.preventDefault();
-        row.classList.remove("drag-over");
-        const toIndex = Number(row.dataset.index);
-        if(dragFromIndex === null || dragFromIndex === toIndex) return;
-        const [moved] = data.students.splice(dragFromIndex, 1);
-        data.students.splice(toIndex, 0, moved);
-        dragFromIndex = null;
-        saveData();
-        renderRoster();
-      });
-
-      list.appendChild(row);
-    });
-  }
-
-  function deleteStudent(id){
-    const student = data.students.find(s => s.id === id);
-    if(!student) return;
-    if(!confirm(`Delete ${student.name || "this student"}? This cannot be undone.`)) return;
-    data.students = data.students.filter(s => s.id !== id);
-    saveData();
-    renderRoster();
-  }
-
   document.getElementById("addStudentBtn").addEventListener("click", () => {
     const student = ensureStudentDefaults({ id: uid() });
     data.students.push(student);
     saveData();
-    openBio(student.id, "roster", true);
+    openBio(student.id, "dashboard", true);
   });
 
   document.getElementById("folderBtn").addEventListener("click", connectPhotoFolder);
@@ -1115,7 +1159,7 @@ peter@worshipartskalamazoo.com`;
      BIO PAGE — full-screen editor for one student.
      --------------------------------------------------------------------- */
   function populateDaySelect(sel, current){
-    sel.innerHTML = `<option value="">— UNASSIGNED —</option>` +
+    sel.innerHTML = `<option value="">— OTHER —</option>` +
       data.dayOptions.map(d => `<option value="${escapeHtml(d)}" ${d === current ? "selected" : ""}>${escapeHtml(d)}</option>`).join("");
     if(current && !data.dayOptions.includes(current)){
       sel.insertAdjacentHTML("beforeend", `<option value="${escapeHtml(current)}" selected>${escapeHtml(current)}</option>`);
@@ -1179,6 +1223,7 @@ peter@worshipartskalamazoo.com`;
     });
     document.getElementById("editBirthdayInput").addEventListener("change", (e) => {
       student.birthday = e.target.value;
+      syncLinkedFields(student);
       saveData();
       renderBioInfo(student);
     });
@@ -1208,6 +1253,63 @@ peter@worshipartskalamazoo.com`;
     });
   }
 
+  // Linked bios (e.g. a student with two instruments) share name, photo,
+  // birthday, emails and prayer requests; everything else is independent.
+  function getLinkedStudents(student){
+    if(!student.linkedGroupId) return [student];
+    return data.students.filter(s => s.linkedGroupId === student.linkedGroupId);
+  }
+
+  function syncLinkedFields(student){
+    if(!student.linkedGroupId) return;
+    data.students.forEach(s => {
+      if(s.id !== student.id && s.linkedGroupId === student.linkedGroupId){
+        s.name = student.name;
+        s.photoFile = student.photoFile;
+        s.birthday = student.birthday;
+        s.emails = student.emails.slice();
+        s.prayerRequests = student.prayerRequests.map(r => ({ ...r }));
+      }
+    });
+  }
+
+  function renderLinkedBios(student){
+    const section = document.getElementById("bioLinkedSection");
+    const list = document.getElementById("bioLinkedList");
+    const siblings = getLinkedStudents(student).filter(s => s.id !== student.id);
+    if(siblings.length === 0){
+      section.style.display = "none";
+      return;
+    }
+    section.style.display = "block";
+    list.innerHTML = "";
+    siblings.forEach(sibling => {
+      const chip = document.createElement("div");
+      chip.className = "linked-bio-chip";
+      chip.textContent = `${sibling.instrument || "No instrument set"} — ${sibling.day || "Other"}`;
+      chip.addEventListener("click", () => openBio(sibling.id, bioReturnTo, false));
+      list.appendChild(chip);
+    });
+  }
+
+  document.getElementById("bioLinkedAddBtn").addEventListener("click", () => {
+    const student = currentBioStudent();
+    if(!student) return;
+    if(!student.linkedGroupId) student.linkedGroupId = student.id;
+    const linked = ensureStudentDefaults({
+      id: uid(),
+      linkedGroupId: student.linkedGroupId,
+      name: student.name,
+      photoFile: student.photoFile,
+      birthday: student.birthday,
+      emails: student.emails.slice(),
+      prayerRequests: student.prayerRequests.map(r => ({ ...r })),
+    });
+    data.students.push(linked);
+    saveData();
+    openBio(linked.id, bioReturnTo, false);
+  });
+
   function openBio(id, returnTo, isNew){
     bioStudentId = id;
     bioReturnTo = returnTo;
@@ -1216,6 +1318,7 @@ peter@worshipartskalamazoo.com`;
 
     document.getElementById("bioNameInput").value = student.name || "";
     renderBioInfo(student);
+    renderLinkedBios(student);
     document.getElementById("bioAddDoneBtn").style.display = isNew ? "block" : "none";
 
     const avatar = document.getElementById("bioAvatar");
@@ -1249,6 +1352,7 @@ peter@worshipartskalamazoo.com`;
     if(!student) return;
     student.name = e.target.value;
     document.getElementById("bioAvatar").querySelectorAll(".initials").forEach(el => el.textContent = initials(student.name));
+    syncLinkedFields(student);
     saveData();
   });
 
@@ -1267,6 +1371,8 @@ peter@worshipartskalamazoo.com`;
     if(!student) return;
     const ok = await setStudentPhoto(student, file);
     if(ok){
+      syncLinkedFields(student);
+      saveData();
       const url = await getPhotoURL(student.photoFile);
       document.getElementById("bioAvatar").innerHTML = `<img src="${url}" alt="">`;
     }
@@ -1297,6 +1403,7 @@ peter@worshipartskalamazoo.com`;
       row.innerHTML = `<span>${escapeHtml(email)}</span><button class="roster-del-btn" title="Remove email">×</button>`;
       row.querySelector("button").addEventListener("click", () => {
         student.emails.splice(index, 1);
+        syncLinkedFields(student);
         saveData();
         renderEmailList(student);
       });
@@ -1311,12 +1418,81 @@ peter@worshipartskalamazoo.com`;
     const value = input.value.trim();
     if(!value) return;
     if(!student.emails.some(e => e.toLowerCase() === value.toLowerCase())) student.emails.push(value);
+    syncLinkedFields(student);
     saveData();
     input.value = "";
     renderEmailList(student);
   });
   document.getElementById("bioEmailNew").addEventListener("keydown", (e) => {
     if(e.key === "Enter"){ e.preventDefault(); document.getElementById("bioEmailAddBtn").click(); }
+  });
+
+  /* ---------------------------------------------------------------------
+     BIO: PRAYER REQUESTS — clicking a request marks it prayed-for today;
+     shared across linked bios for the same student.
+     --------------------------------------------------------------------- */
+  function renderPrayerList(student){
+    const list = document.getElementById("bioPrayerList");
+    list.innerHTML = "";
+    if(student.prayerRequests.length === 0){
+      list.innerHTML = `<div class="assign-empty">No prayer requests yet.</div>`;
+      return;
+    }
+    const sorted = student.prayerRequests.slice().sort((a, b) => b.date.localeCompare(a.date));
+    sorted.forEach(req => {
+      const row = document.createElement("div");
+      row.className = "prayer-row";
+      row.innerHTML = `
+        <div class="prayer-main">
+          <div class="prayer-text">${escapeHtml(req.text)}</div>
+          <div class="prayer-date">${formatDateHuman(req.date)}</div>
+        </div>
+        <button class="prayer-edit-btn" title="Edit">✎</button>
+        <button class="roster-del-btn" title="Remove">×</button>
+      `;
+      row.addEventListener("click", () => {
+        req.date = toLocalISODate(new Date());
+        syncLinkedFields(student);
+        saveData();
+        renderPrayerList(student);
+      });
+      row.querySelector(".prayer-edit-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const next = prompt("Edit prayer request:", req.text);
+        if(next === null) return;
+        const trimmed = next.trim();
+        if(!trimmed) return;
+        req.text = trimmed;
+        syncLinkedFields(student);
+        saveData();
+        renderPrayerList(student);
+      });
+      row.querySelector(".roster-del-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if(!confirm("Remove this prayer request?")) return;
+        student.prayerRequests = student.prayerRequests.filter(r => r.id !== req.id);
+        syncLinkedFields(student);
+        saveData();
+        renderPrayerList(student);
+      });
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById("bioPrayerAddBtn").addEventListener("click", () => {
+    const student = currentBioStudent();
+    if(!student) return;
+    const input = document.getElementById("bioPrayerNew");
+    const value = input.value.trim();
+    if(!value) return;
+    student.prayerRequests.push({ id: uid(), text: value, date: toLocalISODate(new Date()) });
+    syncLinkedFields(student);
+    saveData();
+    input.value = "";
+    renderPrayerList(student);
+  });
+  document.getElementById("bioPrayerNew").addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){ e.preventDefault(); document.getElementById("bioPrayerAddBtn").click(); }
   });
 
   /* ---------------------------------------------------------------------
@@ -1328,6 +1504,7 @@ peter@worshipartskalamazoo.com`;
   function renderBioLists(student){
     if(!student) return;
     renderEmailList(student);
+    renderPrayerList(student);
     renderAssignSection("bioExerciseList", student.exercises, "exercise");
     renderAssignSection("bioSongList", student.songsWorking, "song");
     renderAssignSection("bioRepertoireList", student.repertoire, "repertoire");
