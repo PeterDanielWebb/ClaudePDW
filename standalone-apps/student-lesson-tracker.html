@@ -390,13 +390,18 @@
     padding:6px 9px; border-radius:4px; cursor:pointer; white-space:nowrap; transition: all .15s;
   }
   .assign-move-btn:hover{ border-color: var(--cyan); color: var(--cyan); }
-  .assign-reps-row{ display:flex; align-items:center; gap:10px; }
-  .assign-reps-input{
-    width:64px; background:#050a10; border:1px solid var(--line); color: var(--text);
-    padding:6px 7px; border-radius:4px; font-size:11px; text-align:center;
+  .assign-reps-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .assign-reps-count{
+    width:36px; text-align:center; font-family:'Orbitron',sans-serif; font-weight:700; font-size:12px; color: var(--text);
   }
-  .assign-reps-input:focus{ outline:none; border-color: var(--cyan); }
   .assign-reps-target{ font-size:10px; color: var(--muted); white-space:nowrap; }
+  .assign-reps-btns{ display:flex; gap:5px; flex-shrink:0; }
+  .reps-inc-btn{
+    background:#050a10; border:1px solid var(--line); color: var(--cyan);
+    font-family:'Orbitron',sans-serif; font-size:9.5px; font-weight:700; padding:6px 9px;
+    border-radius:4px; cursor:pointer; letter-spacing:0.5px; transition: all .15s;
+  }
+  .reps-inc-btn:hover{ border-color: var(--cyan); background: rgba(0,255,242,0.08); }
   .progress-track{
     flex:1; height:10px; border:1px solid var(--line); border-radius:5px; background: rgba(0,0,0,0.5); overflow:hidden;
   }
@@ -415,13 +420,13 @@
   /* ===== PRACTICE REPORT MODAL ===== */
   .face-strip-list{ display:flex; flex-direction:column; gap:9px; }
   .face-strip{
-    display:flex; align-items:center; gap:16px; width:100%; text-align:left;
-    background:#050a10; border:2px solid var(--line); border-radius:8px; padding:10px 16px;
+    display:flex; align-items:center; gap:18px; width:100%; text-align:left;
+    background:#050a10; border:2px solid var(--line); border-radius:8px; padding:14px 18px;
     cursor:pointer; transition: all .15s;
   }
   .face-strip:hover{ background: rgba(0,255,242,0.05); }
-  .face-strip .face-icon{ width:46px; height:46px; flex-shrink:0; }
-  .face-strip .face-text{ flex:1; font-size:12px; letter-spacing:0.3px; }
+  .face-strip .face-icon{ width:54px; height:54px; flex-shrink:0; }
+  .face-strip .face-text{ flex:1; font-size:16px; letter-spacing:0.4px; line-height:1.3; text-transform:uppercase; }
   .face-strip.selected{ box-shadow: 0 0 14px -4px currentColor, inset 0 0 14px -6px currentColor; }
   .excuse-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
   .excuse-chip{
@@ -437,8 +442,9 @@
   .history-grid{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   .history-cell{
     width:34px; height:34px; border-radius:6px; display:flex; align-items:center; justify-content:center;
-    font-size:16px; border:1px solid var(--line); cursor:default;
+    border:1px solid var(--line); cursor:default;
   }
+  .history-cell .face-icon{ width:24px; height:24px; }
   .history-empty{ color: var(--muted); font-size:10.5px; letter-spacing:1px; }
 
   /* ===== PRAYER PAGE ===== */
@@ -546,6 +552,7 @@
           <div class="bio-info-row"><span class="k">AGE</span><span class="v" id="bioInfoAge">—</span></div>
           <div class="bio-info-row"><span class="k">BIRTHDAY</span><span class="v" id="bioInfoBirthday">—</span></div>
           <div class="bio-info-row"><span class="k">LESSON DAY</span><span class="v" id="bioInfoDay">—</span></div>
+          <div class="bio-info-row"><span class="k">EMAIL ADDRESSES</span><span class="v" id="bioInfoEmails">—</span></div>
         </div>
 
         <div class="history-section" style="width:100%;">
@@ -556,17 +563,8 @@
 
       <div class="bio-col-right">
         <div class="bio-top-actions">
-          <button class="bio-top-btn" id="bioEmailBtn">📧 EMAIL REPORT</button>
-          <button class="bio-top-btn" id="bioPracticeBtn">📋 PRACTICE REPORT</button>
-        </div>
-
-        <div class="bio-field-group">
-          <div class="bio-field-label">EMAIL ADDRESSES</div>
-          <div class="email-list" id="bioEmailList"></div>
-          <div class="email-add-row">
-            <input type="text" class="modal-input" id="bioEmailNew" placeholder="ADD AN EMAIL ADDRESS">
-            <button class="bio-add-btn" id="bioEmailAddBtn">+ ADD</button>
-          </div>
+          <button class="bio-top-btn" id="bioEmailBtn">EMAIL REPORT</button>
+          <button class="bio-top-btn" id="bioPracticeBtn">PRACTICE REPORT</button>
         </div>
 
         <div class="bio-field-group">
@@ -652,13 +650,13 @@ peter@worshipartskalamazoo.com`;
   // Index matches the practice level (1-7); index 0 is unused so PRACTICE_LEVELS[level] works directly.
   const PRACTICE_LEVELS = [
     null,
-    { level: 1, label: "1 - Didn't practice at all this week.", emoji: "😢", color: "#5a6366" },
-    { level: 2, label: "2 - Made some music but didn't practice.", emoji: "🙁", color: "#6f7a7c" },
-    { level: 3, label: "3 - Practiced once this week.", emoji: "😕", color: "#8f9a9c" },
-    { level: 4, label: "4 - Practiced 2-3 days. Made some progress.", emoji: "😐", color: "#7fadb0" },
-    { level: 5, label: "5 - Lots Of Practice! Good Progress.", emoji: "🙂", color: "#5bc9c9" },
-    { level: 6, label: "6 - Amazing Week! I'm So Much Better Now!", emoji: "😄", color: "#35e6e0" },
-    { level: 7, label: "7 - One of my best practice weeks ever!", emoji: "😁", color: "#00fff2" },
+    { level: 1, label: "1 - Didn't practice at all this week.", color: "#5a6366" },
+    { level: 2, label: "2 - Made some music but didn't practice.", color: "#6f7a7c" },
+    { level: 3, label: "3 - Practiced once this week.", color: "#8f9a9c" },
+    { level: 4, label: "4 - Practiced 2-3 days. Made some progress.", color: "#7fadb0" },
+    { level: 5, label: "5 - Lots Of Practice! Good Progress.", color: "#5bc9c9" },
+    { level: 6, label: "6 - Amazing Week! I'm So Much Better Now!", color: "#35e6e0" },
+    { level: 7, label: "7 - One of my best practice weeks ever!", color: "#00fff2" },
   ];
 
   function ensureStudentDefaults(s){
@@ -983,7 +981,7 @@ peter@worshipartskalamazoo.com`;
     card.dataset.studentId = student.id;
     const bdayDays = daysUntilBirthday(student.birthday);
     const bdayBadge = (bdayDays !== null && bdayDays <= 14)
-      ? `<div class="bday-badge">${bdayDays === 0 ? "🎂 TODAY!" : `🎂 ${bdayDays}D`}</div>`
+      ? `<div class="bday-badge">${bdayDays === 0 ? "BIRTHDAY TODAY!" : `BIRTHDAY IN ${bdayDays}D`}</div>`
       : "";
     card.innerHTML = `
       ${bdayBadge}
@@ -1181,6 +1179,7 @@ peter@worshipartskalamazoo.com`;
     document.getElementById("bioInfoAge").textContent = age !== null ? age : "—";
     document.getElementById("bioInfoBirthday").textContent = student.birthday ? formatDateHuman(student.birthday) : "—";
     document.getElementById("bioInfoDay").textContent = student.day || "—";
+    document.getElementById("bioInfoEmails").textContent = student.emails.length ? student.emails.join(", ") : "—";
   }
 
   function openEditDetailsModal(){
@@ -1204,12 +1203,57 @@ peter@worshipartskalamazoo.com`;
 
       <div class="modal-field-label">BIRTHDAY</div>
       <input type="date" class="bio-select" id="editBirthdayInput">
+
+      <div class="modal-field-label">EMAIL ADDRESSES</div>
+      <div class="email-list" id="editEmailList"></div>
+      <div class="email-add-row">
+        <input type="text" class="modal-input" id="editEmailNew" placeholder="ADD AN EMAIL ADDRESS" style="text-transform:none;">
+        <button class="bio-add-btn" id="editEmailAddBtn">+ ADD</button>
+      </div>
     `);
     document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
 
     populateInstrumentSelect(document.getElementById("editInstrumentSelect"), student.instrument);
     populateDaySelect(document.getElementById("editDaySelect"), student.day);
     document.getElementById("editBirthdayInput").value = student.birthday || "";
+
+    function renderEditEmailList(){
+      const list = document.getElementById("editEmailList");
+      list.innerHTML = "";
+      if(student.emails.length === 0){
+        list.innerHTML = `<div class="assign-empty">No email addresses yet.</div>`;
+        return;
+      }
+      student.emails.forEach((email, index) => {
+        const row = document.createElement("div");
+        row.className = "email-row";
+        row.innerHTML = `<span>${escapeHtml(email)}</span><button class="roster-del-btn" title="Remove email">×</button>`;
+        row.querySelector("button").addEventListener("click", () => {
+          student.emails.splice(index, 1);
+          syncLinkedFields(student);
+          saveData();
+          renderEditEmailList();
+          renderBioInfo(student);
+        });
+        list.appendChild(row);
+      });
+    }
+    renderEditEmailList();
+
+    document.getElementById("editEmailAddBtn").addEventListener("click", () => {
+      const input = document.getElementById("editEmailNew");
+      const value = input.value.trim();
+      if(!value) return;
+      if(!student.emails.some(e => e.toLowerCase() === value.toLowerCase())) student.emails.push(value);
+      syncLinkedFields(student);
+      saveData();
+      input.value = "";
+      renderEditEmailList();
+      renderBioInfo(student);
+    });
+    document.getElementById("editEmailNew").addEventListener("keydown", (e) => {
+      if(e.key === "Enter"){ e.preventDefault(); document.getElementById("editEmailAddBtn").click(); }
+    });
 
     document.getElementById("editInstrumentSelect").addEventListener("change", (e) => {
       student.instrument = e.target.value;
@@ -1388,46 +1432,6 @@ peter@worshipartskalamazoo.com`;
   });
 
   /* ---------------------------------------------------------------------
-     BIO: EMAIL ADDRESSES
-     --------------------------------------------------------------------- */
-  function renderEmailList(student){
-    const list = document.getElementById("bioEmailList");
-    list.innerHTML = "";
-    if(student.emails.length === 0){
-      list.innerHTML = `<div class="assign-empty">No email addresses yet.</div>`;
-      return;
-    }
-    student.emails.forEach((email, index) => {
-      const row = document.createElement("div");
-      row.className = "email-row";
-      row.innerHTML = `<span>${escapeHtml(email)}</span><button class="roster-del-btn" title="Remove email">×</button>`;
-      row.querySelector("button").addEventListener("click", () => {
-        student.emails.splice(index, 1);
-        syncLinkedFields(student);
-        saveData();
-        renderEmailList(student);
-      });
-      list.appendChild(row);
-    });
-  }
-
-  document.getElementById("bioEmailAddBtn").addEventListener("click", () => {
-    const student = currentBioStudent();
-    if(!student) return;
-    const input = document.getElementById("bioEmailNew");
-    const value = input.value.trim();
-    if(!value) return;
-    if(!student.emails.some(e => e.toLowerCase() === value.toLowerCase())) student.emails.push(value);
-    syncLinkedFields(student);
-    saveData();
-    input.value = "";
-    renderEmailList(student);
-  });
-  document.getElementById("bioEmailNew").addEventListener("keydown", (e) => {
-    if(e.key === "Enter"){ e.preventDefault(); document.getElementById("bioEmailAddBtn").click(); }
-  });
-
-  /* ---------------------------------------------------------------------
      BIO: PRAYER REQUESTS — clicking a request marks it prayed-for today;
      shared across linked bios for the same student.
      --------------------------------------------------------------------- */
@@ -1503,7 +1507,6 @@ peter@worshipartskalamazoo.com`;
      --------------------------------------------------------------------- */
   function renderBioLists(student){
     if(!student) return;
-    renderEmailList(student);
     renderPrayerList(student);
     renderAssignSection("bioExerciseList", student.exercises, "exercise");
     renderAssignSection("bioSongList", student.songsWorking, "song");
@@ -1523,17 +1526,22 @@ peter@worshipartskalamazoo.com`;
     list.forEach(item => container.appendChild(buildAssignRow(item, list, kind)));
   }
 
-  function buildAssignRow(item, list, kind){
+  function buildAssignRow(item, list, containerKind){
     const row = document.createElement("div");
     row.className = "assign-row";
 
     const isNA = item.targetReps === "N/A";
     const pct = isNA ? 0 : Math.min(100, Math.round((item.currentReps / item.targetReps) * 100));
 
-    const movesHtml = kind === "song" ? `
-      <button class="assign-move-btn" data-move="repertoire">→ REPERTOIRE</button>
-      <button class="assign-move-btn" data-move="setAside">→ SET ASIDE</button>
-    ` : "";
+    let movesHtml = "";
+    if(containerKind === "exercise" || containerKind === "song"){
+      movesHtml = `
+        <button class="assign-move-btn" data-move="repertoire">→ REPERTOIRE</button>
+        <button class="assign-move-btn" data-move="setAside">→ SET ASIDE</button>
+      `;
+    }else if(containerKind === "setAside"){
+      movesHtml = `<button class="assign-move-btn" data-move="working">→ BACK TO WORKING</button>`;
+    }
 
     row.innerHTML = `
       <div class="assign-row-head">
@@ -1548,19 +1556,24 @@ peter@worshipartskalamazoo.com`;
       </div>
       ${isNA ? "" : `
       <div class="assign-reps-row">
-        <input type="number" min="0" class="assign-reps-input" value="${item.currentReps}">
+        <div class="assign-reps-count">${item.currentReps}</div>
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
         <div class="assign-reps-target">/ ${escapeHtml(String(item.targetReps))}</div>
+        <div class="assign-reps-btns">
+          <button type="button" class="reps-inc-btn" data-inc="1">+1</button>
+          <button type="button" class="reps-inc-btn" data-inc="10">+10</button>
+          <button type="button" class="reps-inc-btn" data-inc="100">+100</button>
+        </div>
       </div>`}
     `;
 
     if(!isNA){
-      row.querySelector(".assign-reps-input").addEventListener("change", (e) => {
-        let val = parseInt(e.target.value, 10);
-        if(isNaN(val) || val < 0) val = 0;
-        item.currentReps = val;
-        saveData();
-        renderBioLists(currentBioStudent());
+      row.querySelectorAll(".reps-inc-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          item.currentReps += Number(btn.dataset.inc);
+          saveData();
+          renderBioLists(currentBioStudent());
+        });
       });
     }
 
@@ -1576,7 +1589,11 @@ peter@worshipartskalamazoo.com`;
         const student = currentBioStudent();
         const idx = list.indexOf(item);
         if(idx !== -1) list.splice(idx, 1);
-        const target = btn.dataset.move === "repertoire" ? student.repertoire : student.setAside;
+        const moveTo = btn.dataset.move;
+        let target;
+        if(moveTo === "repertoire") target = student.repertoire;
+        else if(moveTo === "setAside") target = student.setAside;
+        else target = item.kind === "exercise" ? student.exercises : student.songsWorking;
         target.push(item);
         saveData();
         renderBioLists(student);
@@ -1627,7 +1644,7 @@ peter@worshipartskalamazoo.com`;
       const instrument = instSel.value;
       data.library.push({ id: uid(), title, instrument, targetReps: selectedReps, kind });
       const student = currentBioStudent();
-      student[listKey].push({ id: uid(), title, instrument, targetReps: selectedReps, currentReps: 0 });
+      student[listKey].push({ id: uid(), title, instrument, targetReps: selectedReps, currentReps: 0, kind });
       saveData();
       renderBioLists(student);
       closeModal();
@@ -1644,7 +1661,14 @@ peter@worshipartskalamazoo.com`;
     `);
     document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
 
+    function isAlreadyAssigned(student, title){
+      const t = title.toLowerCase();
+      return [student.exercises, student.songsWorking, student.repertoire, student.setAside]
+        .some(list => list.some(item => item.title.toLowerCase() === t));
+    }
+
     function renderResults(){
+      const student = currentBioStudent();
       const query = document.getElementById("libSearchInput").value.trim().toLowerCase();
       const results = data.library.filter(it => it.kind === kind && (!query || it.title.toLowerCase().includes(query)));
       const container = document.getElementById("libResults");
@@ -1654,23 +1678,25 @@ peter@worshipartskalamazoo.com`;
         return;
       }
       results.forEach(libItem => {
+        const alreadyAdded = isAlreadyAssigned(student, libItem.title);
         const row = document.createElement("div");
-        row.className = "lib-result-row";
+        row.className = "lib-result-row" + (alreadyAdded ? " added" : "");
         row.innerHTML = `
           <div>
             <div class="lib-result-title">${escapeHtml(libItem.title)}</div>
             <div class="lib-result-meta">${escapeHtml(libItem.instrument || "")} · TARGET ${escapeHtml(String(libItem.targetReps))}</div>
           </div>
-          <span>+ ADD</span>
+          <span>${alreadyAdded ? "✓ ADDED" : "+ ADD"}</span>
         `;
-        row.addEventListener("click", () => {
-          const student = currentBioStudent();
-          student[listKey].push({ id: uid(), title: libItem.title, instrument: libItem.instrument, targetReps: libItem.targetReps, currentReps: 0 });
-          saveData();
-          renderBioLists(student);
-          row.classList.add("added");
-          row.querySelector("span").textContent = "✓ ADDED";
-        });
+        if(!alreadyAdded){
+          row.addEventListener("click", () => {
+            student[listKey].push({ id: uid(), title: libItem.title, instrument: libItem.instrument, targetReps: libItem.targetReps, currentReps: 0, kind: libItem.kind });
+            saveData();
+            renderBioLists(student);
+            row.classList.add("added");
+            row.querySelector("span").textContent = "✓ ADDED";
+          });
+        }
         container.appendChild(row);
       });
     }
@@ -1766,8 +1792,8 @@ peter@worshipartskalamazoo.com`;
       if(info){
         cell.style.borderColor = info.color;
         cell.style.boxShadow = `0 0 8px ${info.color}55`;
+        cell.innerHTML = buildFaceSVG(info.level, info.color);
       }
-      cell.textContent = info ? info.emoji : "?";
       cell.title = `Week of ${formatDateHuman(report.weekStart)}${report.excuse ? " — " + report.excuse : ""}`;
       grid.appendChild(cell);
     });
