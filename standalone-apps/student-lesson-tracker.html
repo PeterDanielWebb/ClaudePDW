@@ -179,6 +179,17 @@
   .folder-btn:hover:not(:disabled){ background: var(--cyan); color:#04060a; box-shadow:0 0 10px var(--cyan); }
   .folder-btn:disabled{ opacity:0.3; cursor:not-allowed; }
 
+  /* ===== BACKUP SECTION ===== */
+  .backup-section{ margin-top:18px; border-top:1px dashed var(--line); padding-top:18px; display:flex; flex-wrap:wrap; align-items:center; gap:14px; justify-content:space-between; }
+  .backup-desc{ font-size:10px; color: var(--muted); letter-spacing:0.3px; text-transform:none; margin-top:4px; max-width:560px; }
+
+  /* ===== LIBRARY PAGE ===== */
+  .library-toolbar{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .library-toolbar input{ flex:1; min-width:220px; }
+  .library-toolbar select{ max-width:260px; }
+  .library-kind-tabs{ display:flex; gap:8px; margin-bottom:18px; }
+  .library-page-results{ max-height:none; margin-top:0; }
+
   /* ===== BIO PAGE (full screen) ===== */
   .bio-page{
     position: fixed; inset:0; z-index:3000; overflow-y:auto;
@@ -207,6 +218,11 @@
     border-radius:4px; cursor:pointer; letter-spacing:1px; transition: all .15s;
   }
   .bio-edit-btn:hover{ background: var(--gold); color:#04060a; box-shadow:0 0 10px var(--gold); }
+
+  .bio-col-left .bio-field-group .bio-field-label{
+    font-size:15px; font-weight:700; color: var(--cyan); letter-spacing:1.5px;
+    font-family:'Orbitron',sans-serif; text-shadow:0 0 6px rgba(0,255,242,0.35);
+  }
 
   .bio-info-list{ width:100%; display:flex; flex-direction:column; gap:10px; }
   .bio-info-row{ display:flex; justify-content:space-between; gap:10px; border-bottom:1px solid var(--line); padding-bottom:8px; }
@@ -423,6 +439,20 @@
     border-radius:4px; cursor:pointer; letter-spacing:0.5px; transition: all .15s;
   }
   .assign-add-btn:hover{ background: var(--cyan); color:#04060a; box-shadow:0 0 10px var(--cyan); }
+  .attach-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .attach-list{ display:flex; flex-wrap:wrap; gap:6px; }
+  .attach-chip{
+    display:inline-flex; align-items:center; gap:6px; background:#050a10; border:1px solid var(--line); color: var(--text);
+    font-size:9.5px; letter-spacing:0.3px; padding:5px 8px; border-radius:12px; text-transform:none; overflow-wrap:anywhere;
+  }
+  .attach-remove-btn{ background:transparent; border:none; color: var(--muted); cursor:pointer; font-size:11px; padding:0; line-height:1; }
+  .attach-remove-btn:hover{ color: var(--danger); }
+  .attach-add-btn{
+    background:transparent; border:1px dashed var(--line); color: var(--muted);
+    font-family:'Orbitron',sans-serif; font-size:9px; font-weight:700; letter-spacing:0.5px;
+    padding:6px 10px; border-radius:4px; cursor:pointer; transition: all .15s; white-space:nowrap;
+  }
+  .attach-add-btn:hover{ border-color: var(--cyan); color: var(--cyan); }
 
   /* ===== PRACTICE REPORT MODAL ===== */
   .face-strip-list{ display:flex; flex-direction:column; gap:9px; }
@@ -466,8 +496,8 @@
     letter-spacing:1px;
   }
   .prayer-strip-body{ flex:1; min-width:0; }
-  .prayer-strip-name{ font-size:10px; color: var(--muted); letter-spacing:1px; margin-bottom:4px; }
-  .prayer-strip-text{ font-size:13px; color: var(--text); letter-spacing:0.3px; text-transform:none; overflow-wrap:anywhere; }
+  .prayer-strip-name{ font-size:11px; color: var(--muted); letter-spacing:1px; margin-bottom:4px; }
+  .prayer-strip-text{ font-size:16px; color: var(--text); letter-spacing:0.3px; text-transform:none; overflow-wrap:anywhere; }
 
   /* ===== TO DO PAGE ===== */
   .todo-section{ margin-top:28px; }
@@ -479,8 +509,8 @@
   }
   .todo-row:hover{ border-color: var(--cyan); }
   .todo-main{ flex:1; min-width:0; }
-  .todo-title{ font-size:12px; color: var(--text); letter-spacing:0.4px; }
-  .todo-sub{ font-size:9.5px; color: var(--muted); letter-spacing:0.5px; margin-top:3px; }
+  .todo-title{ font-size:15px; color: var(--text); letter-spacing:0.4px; }
+  .todo-sub{ font-size:11px; color: var(--muted); letter-spacing:0.5px; margin-top:4px; }
   .todo-actions{ display:flex; gap:8px; flex-shrink:0; }
   .todo-check-btn, .todo-x-btn{
     width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:14px; font-weight:700;
@@ -512,6 +542,7 @@
       <button class="tab-btn active" id="tabDashboard">DASHBOARD</button>
       <button class="tab-btn" id="tabPrayer">PRAYER</button>
       <button class="tab-btn" id="tabTodo">TO DO</button>
+      <button class="tab-btn" id="tabLibrary">LIBRARY</button>
       <button class="tab-btn" id="tabAdmin">ADMIN</button>
     </div>
   </header>
@@ -529,6 +560,14 @@
       </div>
       <button class="folder-btn" id="folderBtn">CONNECT PHOTO FOLDER</button>
     </div>
+
+    <div class="backup-section">
+      <div class="backup-info">
+        <div class="bio-field-label">FULL BACKUP</div>
+        <div class="backup-desc">Everything — students, library, email templates, song attachments, and connected photos — in one file.</div>
+      </div>
+      <button class="folder-btn" id="backupBtn">DOWNLOAD BACKUP</button>
+    </div>
   </div>
 
   <div class="view" id="view-prayer">
@@ -537,6 +576,19 @@
 
   <div class="view" id="view-todo">
     <div id="todoList"></div>
+  </div>
+
+  <div class="view" id="view-library">
+    <div class="library-toolbar">
+      <input type="text" class="modal-input" id="libraryPageSearch" placeholder="SEARCH BY TITLE..." style="text-transform:none;">
+      <select class="bio-select" id="libraryPageInstrumentFilter"></select>
+    </div>
+    <div class="library-kind-tabs">
+      <button type="button" class="reps-btn selected" id="libraryKindAll" data-kind="all">ALL</button>
+      <button type="button" class="reps-btn" id="libraryKindExercise" data-kind="exercise">EXERCISES</button>
+      <button type="button" class="reps-btn" id="libraryKindSong" data-kind="song">SONGS</button>
+    </div>
+    <div class="lib-results library-page-results" id="libraryPageResults"></div>
   </div>
 
   <div class="view" id="view-admin">
@@ -979,6 +1031,145 @@ peter@worshipartskalamazoo.com`;
   }
 
   /* ---------------------------------------------------------------------
+     BACKUP — one ZIP with data.json (students, library, templates, and
+     song attachments — those are already embedded as base64 in the data)
+     plus every connected photo file, built by hand since this single
+     file has no bundler to pull a zip library from. Uses the "stored"
+     (uncompressed) method, which every ZIP reader supports.
+     --------------------------------------------------------------------- */
+  const CRC32_TABLE = (() => {
+    const table = new Uint32Array(256);
+    for(let n = 0; n < 256; n++){
+      let c = n;
+      for(let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes){
+    let crc = 0xFFFFFFFF;
+    for(let i = 0; i < bytes.length; i++) crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function dosDateTime(date){
+    return {
+      dosTime: ((date.getHours() & 0x1F) << 11) | ((date.getMinutes() & 0x3F) << 5) | ((date.getSeconds() >> 1) & 0x1F),
+      dosDate: (((date.getFullYear() - 1980) & 0x7F) << 9) | (((date.getMonth() + 1) & 0xF) << 5) | (date.getDate() & 0x1F),
+    };
+  }
+
+  // files: [{ name, bytes: Uint8Array }] — produces a valid, uncompressed .zip Blob.
+  function buildZip(files){
+    const encoder = new TextEncoder();
+    const { dosTime, dosDate } = dosDateTime(new Date());
+    const UTF8_FLAG = 0x0800;
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    files.forEach(file => {
+      const nameBytes = encoder.encode(file.name);
+      const crc = crc32(file.bytes);
+      const size = file.bytes.length;
+
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, UTF8_FLAG, true);
+      local.setUint16(8, 0, true);
+      local.setUint16(10, dosTime, true);
+      local.setUint16(12, dosDate, true);
+      local.setUint32(14, crc, true);
+      local.setUint32(18, size, true);
+      local.setUint32(22, size, true);
+      local.setUint16(26, nameBytes.length, true);
+      local.setUint16(28, 0, true);
+      localParts.push(new Uint8Array(local.buffer), nameBytes, file.bytes);
+
+      const central = new DataView(new ArrayBuffer(46));
+      central.setUint32(0, 0x02014b50, true);
+      central.setUint16(4, 20, true);
+      central.setUint16(6, 20, true);
+      central.setUint16(8, UTF8_FLAG, true);
+      central.setUint16(10, 0, true);
+      central.setUint16(12, dosTime, true);
+      central.setUint16(14, dosDate, true);
+      central.setUint32(16, crc, true);
+      central.setUint32(20, size, true);
+      central.setUint32(24, size, true);
+      central.setUint16(28, nameBytes.length, true);
+      central.setUint16(30, 0, true);
+      central.setUint16(32, 0, true);
+      central.setUint16(34, 0, true);
+      central.setUint16(36, 0, true);
+      central.setUint32(38, 0, true);
+      central.setUint32(42, offset, true);
+      centralParts.push(new Uint8Array(central.buffer), nameBytes);
+
+      offset += local.buffer.byteLength + nameBytes.length + file.bytes.length;
+    });
+
+    const centralStart = offset;
+    const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, centralStart, true);
+
+    return new Blob([...localParts, ...centralParts, new Uint8Array(end.buffer)], { type: "application/zip" });
+  }
+
+  async function buildBackupZip(){
+    const encoder = new TextEncoder();
+    const files = [{ name: "data.json", bytes: encoder.encode(JSON.stringify(data, null, 2)) }];
+
+    if(photoDirStatus === "connected"){
+      const filenames = new Set();
+      data.students.forEach(s => { if(s.photoFile) filenames.add(s.photoFile); });
+      for(const filename of filenames){
+        try{
+          const fileHandle = await photoDirHandle.getFileHandle(filename);
+          const file = await fileHandle.getFile();
+          files.push({ name: `photos/${filename}`, bytes: new Uint8Array(await file.arrayBuffer()) });
+        }catch(err){
+          console.error(`Could not include photo "${filename}" in backup:`, err);
+        }
+      }
+    }
+
+    return buildZip(files);
+  }
+
+  document.getElementById("backupBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("backupBtn");
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "BUILDING BACKUP...";
+    try{
+      const blob = await buildBackupZip();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `lesson-roster-backup-${toLocalISODate(new Date())}.zip`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }catch(err){
+      console.error("Backup failed:", err);
+      alert("Could not build the backup. Please try again.");
+    }finally{
+      btn.disabled = false;
+      btn.textContent = originalText;
+    }
+  });
+
+  /* ---------------------------------------------------------------------
      NAVIGATION
      --------------------------------------------------------------------- */
   let currentView = "dashboard"; // dashboard | prayer | admin
@@ -990,10 +1181,12 @@ peter@worshipartskalamazoo.com`;
     document.getElementById("view-dashboard").classList.toggle("active", name === "dashboard");
     document.getElementById("view-prayer").classList.toggle("active", name === "prayer");
     document.getElementById("view-todo").classList.toggle("active", name === "todo");
+    document.getElementById("view-library").classList.toggle("active", name === "library");
     document.getElementById("view-admin").classList.toggle("active", name === "admin");
     document.getElementById("tabDashboard").classList.toggle("active", name === "dashboard");
     document.getElementById("tabPrayer").classList.toggle("active", name === "prayer");
     document.getElementById("tabTodo").classList.toggle("active", name === "todo");
+    document.getElementById("tabLibrary").classList.toggle("active", name === "library");
     document.getElementById("tabAdmin").classList.toggle("active", name === "admin");
     renderCurrentView();
   }
@@ -1002,12 +1195,14 @@ peter@worshipartskalamazoo.com`;
     if(currentView === "dashboard") renderDashboard();
     else if(currentView === "prayer") renderPrayerPage();
     else if(currentView === "todo") renderTodoPage();
+    else if(currentView === "library") renderLibraryPage();
     else if(currentView === "admin") renderAdmin();
   }
 
   document.getElementById("tabDashboard").addEventListener("click", () => showView("dashboard"));
   document.getElementById("tabPrayer").addEventListener("click", () => showView("prayer"));
   document.getElementById("tabTodo").addEventListener("click", () => showView("todo"));
+  document.getElementById("tabLibrary").addEventListener("click", () => showView("library"));
   document.getElementById("tabAdmin").addEventListener("click", () => showView("admin"));
 
   /* ---------------------------------------------------------------------
@@ -1250,18 +1445,17 @@ peter@worshipartskalamazoo.com`;
     return { title: "MISSING PROFILE PICTURES", items };
   }
 
-  function buildBirthdayTodoSection(){
+  function buildMissingBirthdayTodoSection(){
     const items = [];
     const seenGroups = new Set();
     data.students.forEach(student => {
       const groupKey = student.linkedGroupId || student.id;
       if(seenGroups.has(groupKey)) return;
       seenGroups.add(groupKey);
-      const bdayDays = daysUntilBirthday(student.birthday);
-      if(bdayDays === null || bdayDays > BIRTHDAY_SOON_DAYS || isSnoozed(student.todoSnoozeBirthday)) return;
+      if(student.birthday || isSnoozed(student.todoSnoozeBirthday)) return;
       items.push({
         title: `${student.name || "Unnamed"}`,
-        sub: bdayDays === 0 ? "Birthday today!" : `Birthday in ${bdayDays} day${bdayDays === 1 ? "" : "s"}`,
+        sub: "No birthday on file",
         studentId: student.id,
         onResolve: () => {
           const until = snoozeUntilISO();
@@ -1271,7 +1465,7 @@ peter@worshipartskalamazoo.com`;
         },
       });
     });
-    return { title: "UPCOMING BIRTHDAYS", items };
+    return { title: "MISSING BIRTHDAYS", items };
   }
 
   function buildTodoRow(item){
@@ -1301,7 +1495,7 @@ peter@worshipartskalamazoo.com`;
       buildBadPracticeTodoSection(),
       buildSpecialRequestsTodoSection(),
       buildMissingPhotoTodoSection(),
-      buildBirthdayTodoSection(),
+      buildMissingBirthdayTodoSection(),
     ];
 
     if(sections.every(s => s.items.length === 0)){
@@ -1801,7 +1995,18 @@ peter@worshipartskalamazoo.com`;
     list.forEach(item => container.appendChild(buildAssignRow(item, list, kind)));
   }
 
+  function readFileAsDataURL(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+
   function buildAssignRow(item, list, containerKind){
+    if(!Array.isArray(item.attachments)) item.attachments = [];
+
     const row = document.createElement("div");
     row.className = "assign-row";
 
@@ -1817,6 +2022,16 @@ peter@worshipartskalamazoo.com`;
     }else if(containerKind === "setAside"){
       movesHtml = `<button class="assign-move-btn" data-move="working">→ BACK TO WORKING</button>`;
     }
+
+    const attachHtml = item.kind === "song" ? `
+      <div class="attach-row">
+        <div class="attach-list">
+          ${item.attachments.map(a => `<span class="attach-chip" data-id="${a.id}">${escapeHtml(a.name)}<button type="button" class="attach-remove-btn" data-id="${a.id}" title="Remove attachment">×</button></span>`).join("")}
+        </div>
+        <button type="button" class="attach-add-btn">+ ATTACH FILE</button>
+        <input type="file" class="attach-file-input" multiple style="display:none;">
+      </div>
+    ` : "";
 
     row.innerHTML = `
       <div class="assign-row-head">
@@ -1840,12 +2055,36 @@ peter@worshipartskalamazoo.com`;
           <button type="button" class="reps-inc-btn" data-inc="100">+100</button>
         </div>
       </div>`}
+      ${attachHtml}
     `;
 
     if(!isNA){
       row.querySelectorAll(".reps-inc-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           item.currentReps += Number(btn.dataset.inc);
+          saveData();
+          renderBioLists(currentBioStudent());
+        });
+      });
+    }
+
+    if(item.kind === "song"){
+      const fileInput = row.querySelector(".attach-file-input");
+      row.querySelector(".attach-add-btn").addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", async () => {
+        const files = Array.from(fileInput.files || []);
+        fileInput.value = "";
+        if(files.length === 0) return;
+        for(const file of files){
+          const dataUrl = await readFileAsDataURL(file);
+          item.attachments.push({ id: uid(), name: file.name, dataUrl });
+        }
+        saveData();
+        renderBioLists(currentBioStudent());
+      });
+      row.querySelectorAll(".attach-remove-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          item.attachments = item.attachments.filter(a => a.id !== btn.dataset.id);
           saveData();
           renderBioLists(currentBioStudent());
         });
@@ -1919,7 +2158,7 @@ peter@worshipartskalamazoo.com`;
       const instrument = instSel.value;
       data.library.push({ id: uid(), title, instrument, targetReps: selectedReps, kind });
       const student = currentBioStudent();
-      student[listKey].push({ id: uid(), title, instrument, targetReps: selectedReps, currentReps: 0, kind });
+      student[listKey].push({ id: uid(), title, instrument, targetReps: selectedReps, currentReps: 0, kind, attachments: [] });
       saveData();
       renderBioLists(student);
       closeModal();
@@ -1965,7 +2204,7 @@ peter@worshipartskalamazoo.com`;
         `;
         if(!alreadyAdded){
           row.addEventListener("click", () => {
-            student[listKey].push({ id: uid(), title: libItem.title, instrument: libItem.instrument, targetReps: libItem.targetReps, currentReps: 0, kind: libItem.kind });
+            student[listKey].push({ id: uid(), title: libItem.title, instrument: libItem.instrument, targetReps: libItem.targetReps, currentReps: 0, kind: libItem.kind, attachments: [] });
             saveData();
             renderBioLists(student);
             row.classList.add("added");
@@ -1978,6 +2217,58 @@ peter@worshipartskalamazoo.com`;
     document.getElementById("libSearchInput").addEventListener("input", renderResults);
     renderResults();
   }
+
+  /* ---------------------------------------------------------------------
+     LIBRARY PAGE — browse/search/filter every saved exercise and song.
+     --------------------------------------------------------------------- */
+  let libraryPageKind = "all";
+
+  function populateLibraryInstrumentFilter(){
+    const sel = document.getElementById("libraryPageInstrumentFilter");
+    const current = sel.value;
+    sel.innerHTML = `<option value="">ALL INSTRUMENTS</option>` +
+      data.instrumentOptions.map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join("");
+    sel.value = current && data.instrumentOptions.includes(current) ? current : "";
+  }
+
+  function renderLibraryPage(){
+    populateLibraryInstrumentFilter();
+    const query = document.getElementById("libraryPageSearch").value.trim().toLowerCase();
+    const instrumentFilter = document.getElementById("libraryPageInstrumentFilter").value;
+    const results = data.library
+      .filter(it => libraryPageKind === "all" || it.kind === libraryPageKind)
+      .filter(it => !instrumentFilter || it.instrument === instrumentFilter)
+      .filter(it => !query || it.title.toLowerCase().includes(query))
+      .sort((a, b) => a.title.localeCompare(b.title));
+
+    const container = document.getElementById("libraryPageResults");
+    container.innerHTML = "";
+    if(results.length === 0){
+      container.innerHTML = `<div class="lib-empty">No exercises or songs match.</div>`;
+      return;
+    }
+    results.forEach(libItem => {
+      const row = document.createElement("div");
+      row.className = "lib-result-row";
+      row.innerHTML = `
+        <div>
+          <div class="lib-result-title">${escapeHtml(libItem.title)}</div>
+          <div class="lib-result-meta">${libItem.kind === "exercise" ? "EXERCISE" : "SONG"} · ${escapeHtml(libItem.instrument || "NO INSTRUMENT")} · TARGET ${escapeHtml(String(libItem.targetReps))}</div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  document.getElementById("libraryPageSearch").addEventListener("input", renderLibraryPage);
+  document.getElementById("libraryPageInstrumentFilter").addEventListener("change", renderLibraryPage);
+  document.querySelectorAll(".library-kind-tabs button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      libraryPageKind = btn.dataset.kind;
+      document.querySelectorAll(".library-kind-tabs button").forEach(b => b.classList.toggle("selected", b === btn));
+      renderLibraryPage();
+    });
+  });
 
   document.getElementById("bioExerciseNewBtn").addEventListener("click", () => openNewItemModal("exercise", "exercises"));
   document.getElementById("bioExerciseLibBtn").addEventListener("click", () => openLibraryModal("exercise", "exercises"));
@@ -2028,6 +2319,16 @@ peter@worshipartskalamazoo.com`;
     return { subject, body };
   }
 
+  // Mailto links can't carry file attachments, so song attachments are
+  // downloaded instead — the user drags them into the opened email.
+  function collectSongAttachments(student){
+    const attachments = [];
+    [...student.songsWorking, ...student.repertoire].forEach(item => {
+      if(item.kind === "song" && Array.isArray(item.attachments)) attachments.push(...item.attachments);
+    });
+    return attachments;
+  }
+
   document.getElementById("bioEmailBtn").addEventListener("click", () => {
     const student = currentBioStudent();
     if(!student) return;
@@ -2036,6 +2337,18 @@ peter@worshipartskalamazoo.com`;
       return;
     }
     const { subject, body } = buildLessonReportEmail(student);
+    const attachments = collectSongAttachments(student);
+    if(attachments.length){
+      alert(`Email links can't attach files automatically, so ${attachments.length} song attachment${attachments.length === 1 ? "" : "s"} will download now — attach ${attachments.length === 1 ? "it" : "them"} to the email yourself before sending.`);
+      attachments.forEach(a => {
+        const link = document.createElement("a");
+        link.href = a.dataUrl;
+        link.download = a.name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      });
+    }
     const mailto = `mailto:${student.emails.join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.location.href = mailto;
   });
