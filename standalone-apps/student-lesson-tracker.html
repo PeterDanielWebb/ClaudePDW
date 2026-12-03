@@ -1865,8 +1865,9 @@ peter@worshipartskalamazoo.com`;
     });
   }
 
-  // Linked bios (e.g. a student with two instruments) share name, photo,
-  // birthday, emails and prayer requests; everything else is independent.
+  // Linked bios (e.g. a student with two instruments) share name,
+  // birthday, emails and prayer requests; the photo and everything else
+  // (exercises, songs, etc.) is independent per linked profile.
   function getLinkedStudents(student){
     if(!student.linkedGroupId) return [student];
     return data.students.filter(s => s.linkedGroupId === student.linkedGroupId);
@@ -1877,8 +1878,6 @@ peter@worshipartskalamazoo.com`;
     data.students.forEach(s => {
       if(s.id !== student.id && s.linkedGroupId === student.linkedGroupId){
         s.name = student.name;
-        s.photoFile = student.photoFile;
-        s.photos = student.photos.slice();
         s.birthday = student.birthday;
         s.emails = student.emails.slice();
         s.prayerRequests = student.prayerRequests.map(r => ({ ...r }));
@@ -1914,8 +1913,6 @@ peter@worshipartskalamazoo.com`;
       id: uid(),
       linkedGroupId: student.linkedGroupId,
       name: student.name,
-      photoFile: student.photoFile,
-      photos: student.photos.slice(),
       birthday: student.birthday,
       emails: student.emails.slice(),
       prayerRequests: student.prayerRequests.map(r => ({ ...r })),
