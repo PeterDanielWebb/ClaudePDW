@@ -126,6 +126,12 @@
     background: rgba(2,4,8,0.8); text-shadow:0 0 6px rgba(255,211,0,0.7); box-shadow:0 0 8px rgba(255,211,0,0.3);
     white-space:nowrap;
   }
+  .level-badge{
+    position:absolute; top:4px; left:8px; font-family:'Orbitron',sans-serif; font-size:9px; font-weight:700;
+    color: var(--cyan); border:1px solid var(--cyan); border-radius:10px; padding:3px 8px; letter-spacing:0.5px;
+    background: rgba(2,4,8,0.8); text-shadow:0 0 6px rgba(0,255,242,0.6); box-shadow:0 0 8px rgba(0,255,242,0.3);
+    white-space:nowrap;
+  }
 
   .dashboard-toolbar{ display:flex; justify-content:flex-end; margin-bottom:18px; }
   .add-student-btn{
@@ -142,7 +148,16 @@
   .roster-del-btn:hover{ border-color: var(--danger); color: var(--danger); box-shadow:0 0 8px rgba(255,45,85,0.3); }
 
   /* ===== ADMIN ===== */
-  .admin-section{ margin-top: 22px; }
+  .admin-nav{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+  .admin-nav-btn{
+    background:#081018; border:1px solid var(--cyan); color: var(--cyan);
+    font-family:'Orbitron',sans-serif; font-size:11px; font-weight:700;
+    padding:9px 16px; border-radius:16px; cursor:pointer; letter-spacing:1px;
+  }
+  .admin-nav-btn:hover{ background: rgba(0,255,242,0.15); }
+  .admin-nav-btn.active{ background: var(--cyan); color:#04060a; box-shadow:0 0 10px var(--cyan); }
+  .admin-section{ margin-top: 22px; display:none; }
+  .admin-section.active{ display:block; }
   .admin-section h2{ font-size:14px; letter-spacing:2px; color: var(--text); border-bottom:1px dashed var(--line); padding-bottom:8px; margin-bottom:14px; }
   .admin-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
   .admin-row{
@@ -253,6 +268,18 @@
   .bio-instrument-display{
     font-family:'Orbitron',sans-serif; font-weight:700; font-size:13px; color: var(--gold);
     letter-spacing:2px; text-shadow:0 0 6px rgba(255,211,0,0.5);
+  }
+
+  .bio-level-row{ width:100%; display:flex; align-items:center; gap:10px; margin-top:10px; }
+  .bio-level-badge{
+    font-family:'Orbitron',sans-serif; font-weight:700; font-size:12px; color: var(--cyan);
+    letter-spacing:1.5px; text-shadow:0 0 6px rgba(0,255,242,0.4); white-space:nowrap; flex-shrink:0;
+  }
+  .xp-bar-track{
+    flex:1; height:10px; border-radius:5px; background: rgba(255,255,255,0.06); border:1px solid var(--line); overflow:hidden;
+  }
+  .xp-bar-fill{
+    height:100%; background: linear-gradient(90deg, var(--cyan), #35e6e0); box-shadow:0 0 8px rgba(0,255,242,0.5);
   }
 
   .bio-fields{ width:100%; display:flex; flex-direction:column; gap:18px; }
@@ -622,7 +649,17 @@
   </div>
 
   <div class="view" id="view-admin">
-    <div class="admin-section">
+    <div class="admin-nav" id="adminNav">
+      <button type="button" class="admin-nav-btn active" data-section="instruments">INSTRUMENTS</button>
+      <button type="button" class="admin-nav-btn" data-section="days">LESSON DAYS</button>
+      <button type="button" class="admin-nav-btn" data-section="ratings">PRACTICE RATINGS</button>
+      <button type="button" class="admin-nav-btn" data-section="xp">STUDENT XP</button>
+      <button type="button" class="admin-nav-btn" data-section="email">EMAIL TEMPLATE</button>
+      <button type="button" class="admin-nav-btn" data-section="photos">PHOTOS</button>
+      <button type="button" class="admin-nav-btn" data-section="backup">BACKUP</button>
+    </div>
+
+    <div class="admin-section active" data-admin-section="instruments">
       <h2>INSTRUMENTS</h2>
       <div class="admin-list" id="adminInstrumentList"></div>
       <div class="admin-add-row">
@@ -630,7 +667,8 @@
         <button id="adminInstrumentAddBtn">+ ADD</button>
       </div>
     </div>
-    <div class="admin-section">
+
+    <div class="admin-section" data-admin-section="days">
       <h2>LESSON DAYS</h2>
       <div class="admin-list" id="adminDayList"></div>
       <div class="admin-add-row">
@@ -638,7 +676,20 @@
         <button id="adminDayAddBtn">+ ADD</button>
       </div>
     </div>
-    <div class="admin-section">
+
+    <div class="admin-section" data-admin-section="ratings">
+      <h2>PRACTICE RATING TEXT</h2>
+      <div class="backup-desc">The text shown for each face when reporting or reviewing practice. The XP each rating is worth isn't affected by this text.</div>
+      <div class="admin-list" id="adminRatingList"></div>
+    </div>
+
+    <div class="admin-section" data-admin-section="xp">
+      <h2>STUDENT XP / LEVELS</h2>
+      <div class="backup-desc">Linked profiles (e.g. a student's 2nd instrument) track their own XP and level separately. Changing LEVEL resets that profile's XP to the start of that level.</div>
+      <div class="admin-list" id="adminXpList"></div>
+    </div>
+
+    <div class="admin-section" data-admin-section="email">
       <h2>EMAIL REPORT TEMPLATE</h2>
       <div class="bio-field-label">SUBJECT &nbsp;(TOKEN: {{date}})</div>
       <input type="text" class="admin-field" id="adminEmailSubject" style="text-transform:none; width:100%; margin-bottom:16px;">
@@ -646,17 +697,20 @@
       <textarea class="admin-field" id="adminEmailBodyTemplate" rows="16" style="text-transform:none; width:100%; resize:vertical; margin-bottom:12px;"></textarea>
       <button class="bio-delete-btn" id="adminEmailTemplateResetBtn" style="margin-top:0;">RESET TEMPLATE TO DEFAULT</button>
     </div>
-    <div class="admin-section">
+
+    <div class="admin-section" data-admin-section="photos">
       <h2>PHOTO SIZE</h2>
       <div class="backup-desc">New photo uploads are automatically resized to stay under 1MB. Use this to shrink any existing photos (in your connected folder) that are still over 1MB.</div>
       <button class="folder-btn" id="optimizePhotosBtn">OPTIMIZE EXISTING PHOTOS</button>
     </div>
-    <div class="admin-section">
+
+    <div class="admin-section" data-admin-section="backup">
       <h2>RESTORE FROM BACKUP</h2>
       <div class="backup-desc">Upload a backup .zip downloaded from this app to replace ALL current students, library, and settings. This can't be undone.</div>
       <input type="file" id="restoreInput" accept=".zip" style="display:none;">
       <button class="bio-delete-btn" id="restoreBtn">⌫ UPLOAD BACKUP TO RESTORE</button>
     </div>
+
     <footer>ALL STUDENT PHOTOS ARE READ FROM YOUR CONNECTED FOLDER — NOTHING IS UPLOADED ANYWHERE</footer>
   </div>
 </div>
@@ -667,6 +721,10 @@
     <div class="bio-name-wrap">
       <input type="text" class="bio-name-input" id="bioNameInput" placeholder="STUDENT NAME">
       <div class="bio-instrument-display" id="bioInstrumentDisplay">—</div>
+      <div class="bio-level-row">
+        <div class="bio-level-badge" id="bioLevelBadge">LEVEL 1</div>
+        <div class="xp-bar-track"><div class="xp-bar-fill" id="bioXpBarFill" style="width:0%;"></div></div>
+      </div>
     </div>
 
     <div class="bio-columns">
@@ -767,8 +825,9 @@
 
   /* ---------------------------------------------------------------------
      DATA MODEL — persisted in localStorage.
-     students[]: { id, name, day, instrument, photoFile }
+     students[]: { id, name, day, instrument, photoFile, xp }
      instrumentOptions[]: string[]
+     practiceRatingLabels[]: string[], index 1-7 (editable text for each practice rating)
      --------------------------------------------------------------------- */
   const STORE_KEY = "lessonTracker_v1";
   const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -777,6 +836,56 @@
   const REPS_TARGETS = [10, 25, 100, 250, 1000, "N/A"];
   const BIRTHDAY_SOON_DAYS = 14; // how far out a birthday counts as "coming up" on cards and the To Do page
   const TODO_SNOOZE_DAYS = 3; // checking/dismissing a To Do item hides it this many days
+
+  /* ---------------------------------------------------------------------
+     XP / LEVELS — a practice report's rating awards XP; a student's level
+     is always derived from their total XP (never stored separately), so
+     admin can edit either one (editing level resets XP to that level's
+     starting threshold).
+     Rating XP grows 25% per rating above the bottom one (which is worth
+     XP_RATING_BASE), so the best rating is worth meaningfully more than
+     an average one. The amount of XP needed to reach the next level also
+     grows a little each level (LEVEL_XP_GROWTH), so a student logging a
+     "4" every week (worth ~195 XP) levels up every week or two at first,
+     then gradually slows down as later levels cost more.
+     --------------------------------------------------------------------- */
+  const XP_RATING_BASE = 100; // XP for the bottom (1) practice rating
+  const XP_RATING_GROWTH = 1.25; // each rating above the last is worth 25% more
+  const LEVEL_XP_BASE = 150; // XP needed to go from level 1 to level 2
+  const LEVEL_XP_GROWTH = 1.15; // each level after that needs 15% more XP than the last
+
+  function xpForRating(level){
+    return Math.round(XP_RATING_BASE * Math.pow(XP_RATING_GROWTH, level - 1));
+  }
+
+  // XP needed to go from this level to the next.
+  function xpToNextLevel(level){
+    return Math.round(LEVEL_XP_BASE * Math.pow(LEVEL_XP_GROWTH, level - 1));
+  }
+
+  // Total XP required to have REACHED a given level (level 1 starts at 0).
+  function cumulativeXpForLevel(level){
+    let total = 0;
+    for(let l = 1; l < level; l++) total += xpToNextLevel(l);
+    return total;
+  }
+
+  // Derives a student's level and progress toward the next one from their
+  // total XP. Capped generously as a safety net against runaway input.
+  function levelInfoForXp(xp){
+    let level = 1;
+    let xpAtLevelStart = 0;
+    while(level < 9999){
+      const needed = xpToNextLevel(level);
+      if(xpAtLevelStart + needed > xp) break;
+      xpAtLevelStart += needed;
+      level++;
+    }
+    const xpForThisLevel = xpToNextLevel(level);
+    const xpIntoLevel = Math.max(0, xp - xpAtLevelStart);
+    const progressPct = Math.max(0, Math.min(100, Math.round((xpIntoLevel / xpForThisLevel) * 100)));
+    return { level, xpIntoLevel, xpForThisLevel, progressPct };
+  }
   const DEFAULT_EMAIL_SUBJECT_TEMPLATE = "Lesson Report ({{date}}).";
   const DEFAULT_EMAIL_BODY_TEMPLATE =
 `Hey {{firstName}}!
@@ -789,17 +898,26 @@ Grace and peace,
 Peter Webb
 269-569-4175
 peter@worshipartskalamazoo.com`;
-  // Index matches the practice level (1-7); index 0 is unused so PRACTICE_LEVELS[level] works directly.
-  const PRACTICE_LEVELS = [
+  // Colors are fixed per rating (1-7); index 0 is unused so these arrays can be
+  // indexed directly by level. Label TEXT is editable in Admin (data.practiceRatingLabels)
+  // — these are only the defaults it starts from.
+  const PRACTICE_LEVEL_COLORS = [null, "#5a6366", "#6f7a7c", "#8f9a9c", "#7fadb0", "#5bc9c9", "#35e6e0", "#00fff2"];
+  const DEFAULT_PRACTICE_RATING_LABELS = [
     null,
-    { level: 1, label: "1 - Didn't practice at all this week.", color: "#5a6366" },
-    { level: 2, label: "2 - Made some music but didn't practice.", color: "#6f7a7c" },
-    { level: 3, label: "3 - Practiced once this week.", color: "#8f9a9c" },
-    { level: 4, label: "4 - Practiced 2-3 days. Made some progress.", color: "#7fadb0" },
-    { level: 5, label: "5 - Lots Of Practice! Good Progress.", color: "#5bc9c9" },
-    { level: 6, label: "6 - Amazing Week! I'm So Much Better Now!", color: "#35e6e0" },
-    { level: 7, label: "7 - One of my best practice weeks ever!", color: "#00fff2" },
+    "1 - Didn't practice at all this week.",
+    "2 - Made some music but didn't practice.",
+    "3 - Practiced once this week.",
+    "4 - Practiced 2-3 days. Made some progress.",
+    "5 - Lots Of Practice! Good Progress.",
+    "6 - Amazing Week! I'm So Much Better Now!",
+    "7 - One of my best practice weeks ever!",
   ];
+
+  // Combines the fixed color for a rating with its current (admin-editable) label.
+  function practiceLevelInfo(level){
+    if(!(level >= 1 && level <= 7)) return null;
+    return { level, label: data.practiceRatingLabels[level], color: PRACTICE_LEVEL_COLORS[level] };
+  }
 
   // Shared by library items and every per-student item instance (exercises,
   // songs, repertoire, set aside). Migrates the old single "instrument"
@@ -832,6 +950,7 @@ peter@worshipartskalamazoo.com`;
     if(typeof s.day !== "string") s.day = "";
     if(typeof s.instrument !== "string") s.instrument = "";
     if(typeof s.birthday !== "string") s.birthday = "";
+    if(typeof s.xp !== "number" || !isFinite(s.xp) || s.xp < 0) s.xp = 0;
     if(s.photoFile === undefined) s.photoFile = null;
     if(!Array.isArray(s.photos)) s.photos = s.photoFile ? [s.photoFile] : [];
     if(!Array.isArray(s.emails)) s.emails = [];
@@ -889,6 +1008,9 @@ peter@worshipartskalamazoo.com`;
         if(!Array.isArray(parsed.library)) parsed.library = [];
         if(!Array.isArray(parsed.excuseBank)) parsed.excuseBank = [];
         if(!Array.isArray(parsed.students)) parsed.students = [];
+        if(!Array.isArray(parsed.practiceRatingLabels) || parsed.practiceRatingLabels.length !== DEFAULT_PRACTICE_RATING_LABELS.length){
+          parsed.practiceRatingLabels = DEFAULT_PRACTICE_RATING_LABELS.slice();
+        }
         if(typeof parsed.emailSubjectTemplate !== "string") parsed.emailSubjectTemplate = DEFAULT_EMAIL_SUBJECT_TEMPLATE;
         if(typeof parsed.emailBodyTemplate !== "string") parsed.emailBodyTemplate = DEFAULT_EMAIL_BODY_TEMPLATE;
         parsed.library.forEach(ensureItemDefaults);
@@ -901,6 +1023,7 @@ peter@worshipartskalamazoo.com`;
     }catch(err){ console.error("Could not load saved roster:", err); }
     return {
       students: [], instrumentOptions: DEFAULT_INSTRUMENTS.slice(), dayOptions: DAY_NAMES.slice(), library: [], excuseBank: [],
+      practiceRatingLabels: DEFAULT_PRACTICE_RATING_LABELS.slice(),
       emailSubjectTemplate: DEFAULT_EMAIL_SUBJECT_TEMPLATE, emailBodyTemplate: DEFAULT_EMAIL_BODY_TEMPLATE,
     };
   }
@@ -1458,6 +1581,9 @@ peter@worshipartskalamazoo.com`;
     if(!Array.isArray(parsed.dayOptions) || parsed.dayOptions.length === 0) parsed.dayOptions = DAY_NAMES.slice();
     if(!Array.isArray(parsed.library)) parsed.library = [];
     if(!Array.isArray(parsed.excuseBank)) parsed.excuseBank = [];
+    if(!Array.isArray(parsed.practiceRatingLabels) || parsed.practiceRatingLabels.length !== DEFAULT_PRACTICE_RATING_LABELS.length){
+      parsed.practiceRatingLabels = DEFAULT_PRACTICE_RATING_LABELS.slice();
+    }
     if(typeof parsed.emailSubjectTemplate !== "string") parsed.emailSubjectTemplate = DEFAULT_EMAIL_SUBJECT_TEMPLATE;
     if(typeof parsed.emailBodyTemplate !== "string") parsed.emailBodyTemplate = DEFAULT_EMAIL_BODY_TEMPLATE;
     parsed.library.forEach(ensureItemDefaults);
@@ -1590,8 +1716,10 @@ peter@worshipartskalamazoo.com`;
     const bdayBadge = (bdayDays !== null && bdayDays <= BIRTHDAY_SOON_DAYS)
       ? `<div class="bday-badge">${bdayDays === 0 ? "BIRTHDAY TODAY!" : `BIRTHDAY IN ${bdayDays}D`}</div>`
       : "";
+    const { level } = levelInfoForXp(student.xp || 0);
     card.innerHTML = `
       ${bdayBadge}
+      <div class="level-badge">LV ${level}</div>
       <div class="avatar dash"></div>
       <div class="s-name">${escapeHtml(student.name || "UNNAMED")}</div>
       <div class="s-inst">${escapeHtml(student.instrument || "")}</div>
@@ -1935,6 +2063,13 @@ peter@worshipartskalamazoo.com`;
     document.getElementById("bioInfoEmails").textContent = student.emails.length ? student.emails.join(", ") : "—";
   }
 
+  // Shows level + progress toward the next one — never the raw XP total.
+  function renderBioLevel(student){
+    const { level, progressPct } = levelInfoForXp(student.xp || 0);
+    document.getElementById("bioLevelBadge").textContent = `LEVEL ${level}`;
+    document.getElementById("bioXpBarFill").style.width = `${progressPct}%`;
+  }
+
   function openEditDetailsModal(){
     const student = currentBioStudent();
     if(!student) return;
@@ -2123,6 +2258,7 @@ peter@worshipartskalamazoo.com`;
 
     document.getElementById("bioNameInput").value = student.name || "";
     renderBioInfo(student);
+    renderBioLevel(student);
     renderLinkedBios(student);
     document.getElementById("bioAddDoneBtn").style.display = isNew ? "block" : "none";
 
@@ -2812,7 +2948,7 @@ peter@worshipartskalamazoo.com`;
 
     let practiceReportSection = "";
     if(latest){
-      const levelInfo = PRACTICE_LEVELS[latest.level];
+      const levelInfo = practiceLevelInfo(latest.level);
       practiceReportSection = `You reported this level of practice this past week: \n${levelInfo ? levelInfo.label : ""}\n`;
       if(latest.excuse && latest.excuse.trim()){
         practiceReportSection += `And said, "${latest.excuse.trim()}"\n`;
@@ -2876,7 +3012,7 @@ peter@worshipartskalamazoo.com`;
     }
     const sorted = student.practiceReports.slice().sort((a, b) => a.weekStart.localeCompare(b.weekStart));
     sorted.forEach(report => {
-      const info = PRACTICE_LEVELS[report.level];
+      const info = practiceLevelInfo(report.level);
       const cell = document.createElement("div");
       cell.className = "history-cell";
       if(info){
@@ -2916,7 +3052,7 @@ peter@worshipartskalamazoo.com`;
     const existing = student.practiceReports.find(r => r.weekStart === weekStart);
     let selectedLevel = existing ? existing.level : null;
 
-    const facesHtml = PRACTICE_LEVELS.slice(1).slice().reverse().map(info => `
+    const facesHtml = [7, 6, 5, 4, 3, 2, 1].map(practiceLevelInfo).map(info => `
       <button type="button" class="face-strip${info.level === selectedLevel ? " selected" : ""}" data-level="${info.level}" style="color:${info.color}; border-color:${info.level === selectedLevel ? info.color : "var(--line)"};">
         ${buildFaceSVG(info.level, info.color)}
         <div class="face-text">${escapeHtml(info.label)}</div>
@@ -2948,8 +3084,10 @@ peter@worshipartskalamazoo.com`;
         if(!confirm(`Delete the practice report for the week of ${formatDateHuman(weekStart)}?`)) return;
         const idx = student.practiceReports.indexOf(existing);
         if(idx !== -1) student.practiceReports.splice(idx, 1);
+        student.xp = Math.max(0, (student.xp || 0) - xpForRating(existing.level));
         saveData();
         renderBioLists(student);
+        renderBioLevel(student);
         closeModal();
       });
     }
@@ -2959,7 +3097,7 @@ peter@worshipartskalamazoo.com`;
         selectedLevel = Number(btn.dataset.level);
         document.querySelectorAll("#faceGrid .face-strip").forEach(b => {
           const lvl = Number(b.dataset.level);
-          const info = PRACTICE_LEVELS[lvl];
+          const info = practiceLevelInfo(lvl);
           b.classList.toggle("selected", lvl === selectedLevel);
           b.style.borderColor = lvl === selectedLevel ? info.color : "var(--line)";
         });
@@ -2976,9 +3114,11 @@ peter@worshipartskalamazoo.com`;
       if(!selectedLevel){ alert("Pick a face first."); return; }
       const excuse = document.getElementById("practiceExcuseInput").value.trim();
       if(existing){
+        student.xp = Math.max(0, (student.xp || 0) - xpForRating(existing.level) + xpForRating(selectedLevel));
         existing.level = selectedLevel;
         existing.excuse = excuse;
       }else{
+        student.xp = (student.xp || 0) + xpForRating(selectedLevel);
         student.practiceReports.push({ weekStart, level: selectedLevel, excuse });
       }
       if(excuse && !data.excuseBank.some(e => e.toLowerCase() === excuse.toLowerCase())){
@@ -2986,6 +3126,7 @@ peter@worshipartskalamazoo.com`;
       }
       saveData();
       renderBioLists(student);
+      renderBioLevel(student);
       closeModal();
     });
   }
@@ -2995,11 +3136,79 @@ peter@worshipartskalamazoo.com`;
   /* ---------------------------------------------------------------------
      ADMIN — add / rename / delete instruments, add / delete lesson days.
      --------------------------------------------------------------------- */
+  let currentAdminSection = "instruments";
+  function showAdminSection(section){
+    currentAdminSection = section;
+    document.querySelectorAll(".admin-section").forEach(el => el.classList.toggle("active", el.dataset.adminSection === section));
+    document.querySelectorAll(".admin-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.section === section));
+  }
+  document.querySelectorAll(".admin-nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => showAdminSection(btn.dataset.section));
+  });
+
   function renderAdmin(){
     renderAdminInstruments();
     renderAdminDays();
+    renderAdminRatings();
+    renderAdminXp();
     document.getElementById("adminEmailSubject").value = data.emailSubjectTemplate;
     document.getElementById("adminEmailBodyTemplate").value = data.emailBodyTemplate;
+    showAdminSection(currentAdminSection);
+  }
+
+  function renderAdminRatings(){
+    const list = document.getElementById("adminRatingList");
+    list.innerHTML = "";
+    for(let level = 1; level <= 7; level++){
+      const row = document.createElement("div");
+      row.className = "admin-row";
+      row.innerHTML = `<input type="text" class="admin-field" style="text-transform:none;" value="${escapeHtml(data.practiceRatingLabels[level])}">`;
+      row.querySelector("input").addEventListener("change", (e) => {
+        const value = e.target.value.trim();
+        data.practiceRatingLabels[level] = value || DEFAULT_PRACTICE_RATING_LABELS[level];
+        saveData();
+        renderAdminRatings();
+      });
+      list.appendChild(row);
+    }
+  }
+
+  // Lists every student PROFILE (linked profiles included, each with its own
+  // XP/level) so a teacher can look up or correct any of them directly.
+  function renderAdminXp(){
+    const list = document.getElementById("adminXpList");
+    list.innerHTML = "";
+    if(data.students.length === 0){
+      list.innerHTML = `<div class="admin-empty">No students yet.</div>`;
+      return;
+    }
+    data.students.slice().sort((a, b) => (a.name || "").localeCompare(b.name || "")).forEach(student => {
+      const { level } = levelInfoForXp(student.xp || 0);
+      const row = document.createElement("div");
+      row.className = "admin-row";
+      row.innerHTML = `
+        <div style="flex:1; min-width:0; overflow:hidden;">
+          <div style="font-size:12px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(student.name || "UNNAMED")}</div>
+          <div style="font-size:9px; color:var(--muted); letter-spacing:0.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(student.instrument || "NO INSTRUMENT")}${student.linkedGroupId ? " · LINKED PROFILE" : ""}</div>
+        </div>
+        <label style="font-size:9px; color:var(--muted); flex-shrink:0;">LEVEL</label>
+        <input type="number" class="admin-field xp-level-input" min="1" step="1" style="flex:0 0 64px;" value="${level}">
+        <label style="font-size:9px; color:var(--muted); flex-shrink:0;">XP</label>
+        <input type="number" class="admin-field xp-total-input" min="0" step="1" style="flex:0 0 90px;" value="${student.xp || 0}">
+      `;
+      row.querySelector(".xp-level-input").addEventListener("change", (e) => {
+        const newLevel = Math.max(1, Math.round(Number(e.target.value) || 1));
+        student.xp = cumulativeXpForLevel(newLevel);
+        saveData();
+        renderAdminXp();
+      });
+      row.querySelector(".xp-total-input").addEventListener("change", (e) => {
+        student.xp = Math.max(0, Math.round(Number(e.target.value) || 0));
+        saveData();
+        renderAdminXp();
+      });
+      list.appendChild(row);
+    });
   }
 
   function renderAdminInstruments(){
