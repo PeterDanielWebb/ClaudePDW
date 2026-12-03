@@ -814,9 +814,16 @@ peter@worshipartskalamazoo.com`;
     }
     delete item.instrument;
     if(typeof item.goal !== "string") item.goal = "";
+    if(typeof item.key !== "string") item.key = "";
     if(!Array.isArray(item.links)) item.links = [];
     delete item.attachments;
     return item;
+  }
+
+  // "RECKLESS LOVE" + key "E" -> "RECKLESS LOVE - E"; no key -> title unchanged.
+  function itemDisplayTitle(item){
+    const key = (item.key || "").trim();
+    return key ? `${item.title} - ${key}` : item.title;
   }
 
   function ensureStudentDefaults(s){
@@ -2398,7 +2405,7 @@ peter@worshipartskalamazoo.com`;
     row.innerHTML = `
       <div class="assign-row-head">
         <div class="assign-info">
-          <div class="assign-title">${escapeHtml(item.title)}</div>
+          <div class="assign-title">${escapeHtml(itemDisplayTitle(item))}</div>
           <div class="assign-inst">${escapeHtml(item.instruments.join(", "))}</div>
         </div>
         <div class="assign-actions">
@@ -2498,6 +2505,8 @@ peter@worshipartskalamazoo.com`;
       <div class="reps-btn-group" id="newItemInstrumentGroup"></div>
       <div class="modal-field-label">TARGET REPS</div>
       <div class="reps-btn-group" id="newItemRepsGroup"></div>
+      <div class="modal-field-label">KEY &nbsp;(OPTIONAL)</div>
+      <input type="text" class="modal-input" id="newItemKey" placeholder="e.g. E" style="text-transform:none;">
       <div class="modal-field-label">GOAL &nbsp;(OPTIONAL — BECOMES THE DEFAULT FOR THIS ITEM)</div>
       <input type="text" class="modal-input" id="newItemGoal" placeholder="GOAL" style="text-transform:none;">
       <div class="modal-actions">
@@ -2527,10 +2536,11 @@ peter@worshipartskalamazoo.com`;
       const title = document.getElementById("newItemTitle").value.trim();
       if(!title){ alert("Give it a title first."); return; }
       const instruments = getSelectedInstruments();
+      const key = document.getElementById("newItemKey").value.trim();
       const goal = document.getElementById("newItemGoal").value.trim();
-      data.library.push({ id: uid(), title, instruments, targetReps: selectedReps, kind, goal, links: [] });
+      data.library.push({ id: uid(), title, instruments, targetReps: selectedReps, kind, key, goal, links: [] });
       const student = currentBioStudent();
-      student[listKey].push({ id: uid(), title, instruments, targetReps: selectedReps, currentReps: 0, kind, goal, links: [] });
+      student[listKey].push({ id: uid(), title, instruments, targetReps: selectedReps, currentReps: 0, kind, key, goal, links: [] });
       saveData();
       renderAssignSection(assignContainerId(kind), student[listKey], kind);
       closeModal();
@@ -2569,14 +2579,14 @@ peter@worshipartskalamazoo.com`;
         row.className = "lib-result-row" + (alreadyAdded ? " added" : "");
         row.innerHTML = `
           <div>
-            <div class="lib-result-title">${escapeHtml(libItem.title)}</div>
+            <div class="lib-result-title">${escapeHtml(itemDisplayTitle(libItem))}</div>
             <div class="lib-result-meta">${escapeHtml(libItem.instruments.join(", "))} · TARGET ${escapeHtml(String(libItem.targetReps))}</div>
           </div>
           <span>${alreadyAdded ? "✓ ADDED" : "+ ADD"}</span>
         `;
         if(!alreadyAdded){
           row.addEventListener("click", () => {
-            student[listKey].push({ id: uid(), title: libItem.title, instruments: libItem.instruments.slice(), targetReps: libItem.targetReps, currentReps: 0, kind: libItem.kind, goal: libItem.goal || "", links: libItem.links.map(l => ({ ...l })) });
+            student[listKey].push({ id: uid(), title: libItem.title, instruments: libItem.instruments.slice(), targetReps: libItem.targetReps, currentReps: 0, kind: libItem.kind, key: libItem.key || "", goal: libItem.goal || "", links: libItem.links.map(l => ({ ...l })) });
             saveData();
             renderAssignSection(assignContainerId(kind), student[listKey], kind);
             row.classList.add("added");
@@ -2624,7 +2634,7 @@ peter@worshipartskalamazoo.com`;
       row.className = "lib-result-row";
       row.innerHTML = `
         <div>
-          <div class="lib-result-title">${escapeHtml(libItem.title)}</div>
+          <div class="lib-result-title">${escapeHtml(itemDisplayTitle(libItem))}</div>
           <div class="lib-result-meta">${libItem.kind === "exercise" ? "EXERCISE" : "SONG"} · ${escapeHtml(libItem.instruments.join(", ") || "NO INSTRUMENT")} · TARGET ${escapeHtml(String(libItem.targetReps))}${libItem.goal ? ` · DEFAULT GOAL: ${escapeHtml(libItem.goal)}` : ""}${libItem.links.length ? ` · ${libItem.links.length} LINK${libItem.links.length === 1 ? "" : "S"}` : ""}</div>
         </div>
       `;
@@ -2655,6 +2665,8 @@ peter@worshipartskalamazoo.com`;
       <div class="reps-btn-group" id="libEditInstrumentGroup"></div>
       <div class="modal-field-label">DEFAULT TARGET REPS</div>
       <div class="reps-btn-group" id="libEditRepsGroup"></div>
+      <div class="modal-field-label">KEY</div>
+      <input type="text" class="modal-input" id="libEditKey" placeholder="e.g. E" style="text-transform:none;">
       <div class="modal-field-label">DEFAULT GOAL</div>
       <input type="text" class="modal-input" id="libEditGoal" placeholder="GOAL" style="text-transform:none;">
       <div class="modal-field-label">LINKS &nbsp;(PLAY-ALONG TRACKS, SHEET MUSIC, VIDEO DEMOS — SENT IN THE EMAIL TOO)</div>
@@ -2671,6 +2683,7 @@ peter@worshipartskalamazoo.com`;
     document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
 
     document.getElementById("libEditTitle").value = libItem.title;
+    document.getElementById("libEditKey").value = libItem.key || "";
     document.getElementById("libEditGoal").value = libItem.goal || "";
 
     const getSelectedInstruments = wireInstrumentToggleGroup(document.getElementById("libEditInstrumentGroup"), libItem.instruments);
@@ -2732,6 +2745,7 @@ peter@worshipartskalamazoo.com`;
       libItem.title = title;
       libItem.instruments = getSelectedInstruments();
       libItem.targetReps = selectedReps;
+      libItem.key = document.getElementById("libEditKey").value.trim();
       libItem.goal = document.getElementById("libEditGoal").value.trim();
       libItem.links = links;
       saveData();
@@ -2751,7 +2765,7 @@ peter@worshipartskalamazoo.com`;
      --------------------------------------------------------------------- */
   function formatItemLines(items){
     return items.map(item => {
-      const lines = [item.title];
+      const lines = [itemDisplayTitle(item)];
       const goal = (item.goal || "").trim();
       if(goal) lines.push(`  Goal: ${goal}`);
       item.links.forEach(l => { if(l.url) lines.push(`  Link: ${l.url}`); });
