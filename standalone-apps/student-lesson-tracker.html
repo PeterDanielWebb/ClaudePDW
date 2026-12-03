@@ -505,8 +505,9 @@
   .history-grid{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   .history-cell{
     width:34px; height:34px; border-radius:6px; display:flex; align-items:center; justify-content:center;
-    border:1px solid var(--line); cursor:default;
+    border:1px solid var(--line); cursor:pointer; transition: transform 0.1s;
   }
+  .history-cell:hover{ transform: scale(1.12); }
   .history-cell .face-icon{ width:24px; height:24px; }
   .history-empty{ color: var(--muted); font-size:10.5px; letter-spacing:1px; }
 
@@ -849,6 +850,31 @@ peter@worshipartskalamazoo.com`;
     return s;
   }
 
+  // Older versions of this app allowed two instrumentOptions entries that only
+  // differ by case/whitespace (e.g. "Keyboard / Piano" and "KEYBOARD / PIANO")
+  // to coexist. Renaming or deleting just one of them left any student or
+  // library item still pointing at the other variant stranded — its instrument
+  // would silently stop matching anything shown in the admin list. This merges
+  // any such duplicates into a single canonical entry on every load and
+  // repoints every reference, so that can't happen (or stay broken) going forward.
+  function dedupeInstrumentOptions(d){
+    const canonicalByKey = new Map();
+    const remap = new Map();
+    d.instrumentOptions.forEach(name => {
+      const key = name.trim().toLowerCase();
+      if(canonicalByKey.has(key)) remap.set(name, canonicalByKey.get(key));
+      else canonicalByKey.set(key, name);
+    });
+    if(remap.size === 0) return false;
+    d.instrumentOptions = Array.from(canonicalByKey.values());
+    const fixInstrument = (name) => remap.has(name) ? remap.get(name) : name;
+    d.students.forEach(s => { s.instrument = fixInstrument(s.instrument); });
+    const fixItemList = (list) => list.forEach(item => { item.instruments = item.instruments.map(fixInstrument); });
+    fixItemList(d.library);
+    d.students.forEach(s => { [s.exercises, s.songsWorking, s.repertoire, s.setAside].forEach(fixItemList); });
+    return true;
+  }
+
   function loadData(){
     try{
       const raw = localStorage.getItem(STORE_KEY);
@@ -867,6 +893,9 @@ peter@worshipartskalamazoo.com`;
         if(typeof parsed.emailBodyTemplate !== "string") parsed.emailBodyTemplate = DEFAULT_EMAIL_BODY_TEMPLATE;
         parsed.library.forEach(ensureItemDefaults);
         parsed.students.forEach(ensureStudentDefaults);
+        if(dedupeInstrumentOptions(parsed)){
+          try{ localStorage.setItem(STORE_KEY, JSON.stringify(parsed)); }catch(err){ console.error("Could not persist deduped instrument list:", err); }
+        }
         return parsed;
       }
     }catch(err){ console.error("Could not load saved roster:", err); }
@@ -1433,6 +1462,7 @@ peter@worshipartskalamazoo.com`;
     if(typeof parsed.emailBodyTemplate !== "string") parsed.emailBodyTemplate = DEFAULT_EMAIL_BODY_TEMPLATE;
     parsed.library.forEach(ensureItemDefaults);
     parsed.students.forEach(ensureStudentDefaults);
+    dedupeInstrumentOptions(parsed);
     data = parsed;
     saveData();
 
@@ -2854,7 +2884,8 @@ peter@worshipartskalamazoo.com`;
         cell.style.boxShadow = `0 0 8px ${info.color}55`;
         cell.innerHTML = buildFaceSVG(info.level, info.color);
       }
-      cell.title = `Week of ${formatDateHuman(report.weekStart)}${report.excuse ? " — " + report.excuse : ""}`;
+      cell.title = `Week of ${formatDateHuman(report.weekStart)}${report.excuse ? " — " + report.excuse : ""} (click to edit)`;
+      cell.addEventListener("click", () => openPracticeReportModal(report.weekStart));
       grid.appendChild(cell);
     });
   }
@@ -2875,10 +2906,13 @@ peter@worshipartskalamazoo.com`;
     `;
   }
 
-  function openPracticeReportModal(){
+  // With no weekStart, opens/edits the current week's report (the normal
+  // "report practice" flow). Passing a specific weekStart — e.g. from
+  // clicking a face in the history grid — opens that past week's report
+  // instead, so its date, rating, and excuse can be reviewed or corrected.
+  function openPracticeReportModal(weekStart = getWeekStartISO()){
     const student = currentBioStudent();
     if(!student) return;
-    const weekStart = getWeekStartISO();
     const existing = student.practiceReports.find(r => r.weekStart === weekStart);
     let selectedLevel = existing ? existing.level : null;
 
@@ -2902,11 +2936,23 @@ peter@worshipartskalamazoo.com`;
       ${excuseChipsHtml ? `<div class="excuse-chips">${excuseChipsHtml}</div>` : ""}
       <div class="excuse-example">e.g. "My dog ate my music sheets."</div>
       <div class="modal-actions">
+        ${existing ? `<button class="bio-delete-btn" id="practiceDeleteBtn" style="margin-top:0;">⌫ DELETE REPORT</button>` : ""}
         <button class="modal-btn" id="practiceSubmitBtn">SUBMIT REPORT</button>
       </div>
     `, "modal-wide");
 
     document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+
+    if(existing){
+      document.getElementById("practiceDeleteBtn").addEventListener("click", () => {
+        if(!confirm(`Delete the practice report for the week of ${formatDateHuman(weekStart)}?`)) return;
+        const idx = student.practiceReports.indexOf(existing);
+        if(idx !== -1) student.practiceReports.splice(idx, 1);
+        saveData();
+        renderBioLists(student);
+        closeModal();
+      });
+    }
 
     document.querySelectorAll("#faceGrid .face-strip").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -2944,7 +2990,7 @@ peter@worshipartskalamazoo.com`;
     });
   }
 
-  document.getElementById("bioPracticeBtn").addEventListener("click", openPracticeReportModal);
+  document.getElementById("bioPracticeBtn").addEventListener("click", () => openPracticeReportModal());
 
   /* ---------------------------------------------------------------------
      ADMIN — add / rename / delete instruments, add / delete lesson days.
