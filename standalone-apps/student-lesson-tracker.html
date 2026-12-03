@@ -2675,11 +2675,44 @@ peter@worshipartskalamazoo.com`;
       <input type="text" class="modal-input" id="newItemKey" placeholder="e.g. E" style="text-transform:none;">
       <div class="modal-field-label">GOAL &nbsp;(OPTIONAL — BECOMES THE DEFAULT FOR THIS ITEM)</div>
       <input type="text" class="modal-input" id="newItemGoal" placeholder="GOAL" style="text-transform:none;">
+      <div class="modal-field-label">LINKS &nbsp;(PLAY-ALONG TRACKS, SHEET MUSIC, VIDEO DEMOS — SENT IN THE EMAIL TOO)</div>
+      <div class="link-edit-list" id="newItemLinksList"></div>
+      <div class="link-edit-add-row">
+        <input type="text" class="modal-input" id="newItemLinkNew" placeholder="PASTE A LINK (HTTPS://...)" style="text-transform:none;">
+        <button type="button" class="assign-add-btn" id="newItemLinkAddBtn" style="flex:0 0 auto; padding:9px 16px;">+ ADD</button>
+      </div>
       <div class="modal-actions">
         <button class="modal-btn" id="newItemConfirmBtn">+ ADD</button>
       </div>
-    `);
+    `, "modal-wide");
     document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+
+    let links = [];
+    function renderNewItemLinksList(){
+      const list = document.getElementById("newItemLinksList");
+      list.innerHTML = links.length ? links.map(l => `
+        <div class="link-edit-row">
+          <a class="link-edit-url" href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.url)}</a>
+          <button type="button" class="link-edit-remove-btn" data-id="${l.id}" title="Remove link">×</button>
+        </div>
+      `).join("") : `<div class="assign-empty">No links yet.</div>`;
+      list.querySelectorAll(".link-edit-remove-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          links = links.filter(l => l.id !== btn.dataset.id);
+          renderNewItemLinksList();
+        });
+      });
+    }
+    renderNewItemLinksList();
+
+    document.getElementById("newItemLinkAddBtn").addEventListener("click", () => {
+      const input = document.getElementById("newItemLinkNew");
+      const url = input.value.trim();
+      if(!url) return;
+      links.push({ id: uid(), url });
+      input.value = "";
+      renderNewItemLinksList();
+    });
 
     const getSelectedInstruments = wireInstrumentToggleGroup(document.getElementById("newItemInstrumentGroup"), []);
 
@@ -2704,9 +2737,9 @@ peter@worshipartskalamazoo.com`;
       const instruments = getSelectedInstruments();
       const key = document.getElementById("newItemKey").value.trim();
       const goal = document.getElementById("newItemGoal").value.trim();
-      data.library.push({ id: uid(), title, instruments, targetReps: selectedReps, kind, key, goal, links: [] });
+      data.library.push({ id: uid(), title, instruments, targetReps: selectedReps, kind, key, goal, links: links.map(l => ({ ...l })) });
       const student = currentBioStudent();
-      student[listKey].push({ id: uid(), title, instruments, targetReps: selectedReps, currentReps: 0, kind, key, goal, links: [] });
+      student[listKey].push({ id: uid(), title, instruments, targetReps: selectedReps, currentReps: 0, kind, key, goal, links: links.map(l => ({ ...l })) });
       saveData();
       renderAssignSection(assignContainerId(kind), student[listKey], kind);
       closeModal();
