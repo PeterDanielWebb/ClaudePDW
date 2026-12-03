@@ -87,7 +87,7 @@
     text-shadow:0 0 6px rgba(255,211,0,0.6); box-shadow:0 0 8px rgba(255,211,0,0.25);
   }
   .day-row-head .count{ font-size:10px; color: var(--muted); margin-left:auto; }
-  .day-row-cards{ display:flex; gap:16px; overflow-x:auto; padding:4px 2px 10px; min-height:40px; border-radius:8px; transition: background .15s, outline .15s; }
+  .day-row-cards{ display:flex; flex-wrap:wrap; gap:16px; padding:4px 2px 10px; min-height:40px; border-radius:8px; transition: background .15s, outline .15s; }
   .day-row-cards.drag-over{ outline:1px dashed var(--cyan); background: rgba(0,255,242,0.04); }
   .day-row-empty{ font-size:10.5px; color: var(--muted); letter-spacing:1px; padding:10px 2px; }
 
@@ -221,12 +221,17 @@
     padding:4px 10px; border-radius:10px; pointer-events:none;
   }
 
+  .bio-name-wrap{ width:100%; display:flex; flex-direction:column; align-items:center; gap:4px; }
   .bio-name-input{
     width:100%; text-align:center; background:transparent; border:none; border-bottom:1px solid var(--line);
     color: var(--cyan); font-family:'Orbitron',sans-serif; font-weight:700; font-size:22px;
     letter-spacing:2px; padding: 8px 4px; text-transform:uppercase;
   }
   .bio-name-input:focus{ outline:none; border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,255,242,0.25); }
+  .bio-instrument-display{
+    font-family:'Orbitron',sans-serif; font-weight:700; font-size:13px; color: var(--gold);
+    letter-spacing:2px; text-shadow:0 0 6px rgba(255,211,0,0.5);
+  }
 
   .bio-fields{ width:100%; display:flex; flex-direction:column; gap:18px; }
   .bio-field-group{ display:flex; flex-direction:column; gap:7px; }
@@ -374,6 +379,10 @@
 
   /* ===== BIO: ASSIGNMENT LISTS (exercises / songs / repertoire / set aside) ===== */
   .assign-section{ width:100%; border-top:1px dashed var(--line); padding-top:16px; display:flex; flex-direction:column; gap:10px; }
+  .assign-section .bio-field-label{
+    font-size:15px; font-weight:700; color: var(--cyan); letter-spacing:1.5px;
+    font-family:'Orbitron',sans-serif; text-shadow:0 0 6px rgba(0,255,242,0.35);
+  }
   .assign-list{ display:flex; flex-direction:column; gap:8px; }
   .assign-row{
     display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:6px;
@@ -409,13 +418,11 @@
   .assign-empty{ color: var(--muted); font-size:10px; letter-spacing:1px; padding:4px 2px; }
   .assign-add-row{ display:flex; gap:8px; }
   .assign-add-btn{
-    flex:1; background:#081018; border:1px solid var(--good); color: var(--good);
+    flex:1; background:#081018; border:1px solid var(--cyan); color: var(--cyan);
     font-family:'Orbitron',sans-serif; font-size:10.5px; font-weight:700; padding:9px 0;
     border-radius:4px; cursor:pointer; letter-spacing:0.5px; transition: all .15s;
   }
-  .assign-add-btn:hover{ background: var(--good); color:#04060a; box-shadow:0 0 10px var(--good); }
-  .assign-add-btn.lib{ border-color: var(--gold); color: var(--gold); }
-  .assign-add-btn.lib:hover{ background: var(--gold); color:#04060a; box-shadow:0 0 10px var(--gold); }
+  .assign-add-btn:hover{ background: var(--cyan); color:#04060a; box-shadow:0 0 10px var(--cyan); }
 
   /* ===== PRACTICE REPORT MODAL ===== */
   .face-strip-list{ display:flex; flex-direction:column; gap:9px; }
@@ -462,6 +469,29 @@
   .prayer-strip-name{ font-size:10px; color: var(--muted); letter-spacing:1px; margin-bottom:4px; }
   .prayer-strip-text{ font-size:13px; color: var(--text); letter-spacing:0.3px; text-transform:none; overflow-wrap:anywhere; }
 
+  /* ===== TO DO PAGE ===== */
+  .todo-section{ margin-top:28px; }
+  .todo-section:first-child{ margin-top:0; }
+  .todo-section h2{ font-size:14px; letter-spacing:2px; color: var(--text); border-bottom:1px dashed var(--line); padding-bottom:8px; margin-bottom:14px; }
+  .todo-row{
+    display:flex; align-items:center; gap:14px; padding:12px 16px; border:1px solid var(--line); border-radius:6px;
+    background: linear-gradient(180deg, var(--panel), #060a0f); margin-bottom:8px; cursor:pointer; transition: all .15s;
+  }
+  .todo-row:hover{ border-color: var(--cyan); }
+  .todo-main{ flex:1; min-width:0; }
+  .todo-title{ font-size:12px; color: var(--text); letter-spacing:0.4px; }
+  .todo-sub{ font-size:9.5px; color: var(--muted); letter-spacing:0.5px; margin-top:3px; }
+  .todo-actions{ display:flex; gap:8px; flex-shrink:0; }
+  .todo-check-btn, .todo-x-btn{
+    width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:14px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; transition: all .15s; background:transparent;
+  }
+  .todo-check-btn{ border:1px solid var(--good); color: var(--good); }
+  .todo-check-btn:hover{ background: var(--good); color:#04060a; box-shadow:0 0 10px var(--good); }
+  .todo-x-btn{ border:1px solid var(--danger); color: var(--danger); }
+  .todo-x-btn:hover{ background: var(--danger); color:#04060a; box-shadow:0 0 10px var(--danger); }
+  .todo-empty{ color: var(--muted); font-size:10.5px; letter-spacing:1px; padding:14px 2px; }
+
   footer{ margin-top:40px; text-align:center; color: var(--muted); font-size:10px; letter-spacing:1.5px; }
 
   @media (max-width: 560px){
@@ -481,6 +511,7 @@
     <div class="tabs">
       <button class="tab-btn active" id="tabDashboard">DASHBOARD</button>
       <button class="tab-btn" id="tabPrayer">PRAYER</button>
+      <button class="tab-btn" id="tabTodo">TO DO</button>
       <button class="tab-btn" id="tabAdmin">ADMIN</button>
     </div>
   </header>
@@ -502,6 +533,10 @@
 
   <div class="view" id="view-prayer">
     <div class="prayer-strip-list" id="prayerStripsList"></div>
+  </div>
+
+  <div class="view" id="view-todo">
+    <div id="todoList"></div>
   </div>
 
   <div class="view" id="view-admin">
@@ -536,7 +571,10 @@
 <div class="bio-page" id="view-bio" style="display:none;">
   <button class="bio-back-btn" id="bioBackBtn">⟵ BACK</button>
   <div class="bio-content">
-    <input type="text" class="bio-name-input" id="bioNameInput" placeholder="STUDENT NAME">
+    <div class="bio-name-wrap">
+      <input type="text" class="bio-name-input" id="bioNameInput" placeholder="STUDENT NAME">
+      <div class="bio-instrument-display" id="bioInstrumentDisplay">—</div>
+    </div>
 
     <div class="bio-columns">
       <div class="bio-col-left">
@@ -555,6 +593,24 @@
           <div class="bio-info-row"><span class="k">EMAIL ADDRESSES</span><span class="v" id="bioInfoEmails">—</span></div>
         </div>
 
+        <div class="bio-field-group" style="width:100%;">
+          <div class="bio-field-label">PRAYER REQUESTS &nbsp;(CLICK ONE TO MARK IT PRAYED FOR TODAY)</div>
+          <div class="prayer-list" id="bioPrayerList"></div>
+          <div class="prayer-add-row">
+            <input type="text" class="modal-input" id="bioPrayerNew" placeholder="ADD A PRAYER REQUEST">
+            <button class="bio-add-btn" id="bioPrayerAddBtn">+ ADD</button>
+          </div>
+        </div>
+
+        <div class="bio-field-group" style="width:100%;">
+          <div class="bio-field-label">SPECIAL REQUESTS</div>
+          <div class="prayer-list" id="bioSpecialList"></div>
+          <div class="prayer-add-row">
+            <input type="text" class="modal-input" id="bioSpecialNew" placeholder="ADD A SPECIAL REQUEST">
+            <button class="bio-add-btn" id="bioSpecialAddBtn">+ ADD</button>
+          </div>
+        </div>
+
         <div class="history-section" style="width:100%;">
           <div class="bio-field-label">PRACTICE REPORT HISTORY</div>
           <div class="history-grid" id="bioHistoryGrid"></div>
@@ -565,15 +621,6 @@
         <div class="bio-top-actions">
           <button class="bio-top-btn" id="bioEmailBtn">EMAIL REPORT</button>
           <button class="bio-top-btn" id="bioPracticeBtn">PRACTICE REPORT</button>
-        </div>
-
-        <div class="bio-field-group">
-          <div class="bio-field-label">PRAYER REQUESTS &nbsp;(CLICK ONE TO MARK IT PRAYED FOR TODAY)</div>
-          <div class="prayer-list" id="bioPrayerList"></div>
-          <div class="prayer-add-row">
-            <input type="text" class="modal-input" id="bioPrayerNew" placeholder="ADD A PRAYER REQUEST">
-            <button class="bio-add-btn" id="bioPrayerAddBtn">+ ADD</button>
-          </div>
         </div>
 
         <div class="assign-section">
@@ -635,6 +682,8 @@
   const OTHER_DAY = "Other"; // always-present catch-all day row, shown last on the dashboard
   const DEFAULT_INSTRUMENTS = ["Keyboard / Piano","Acoustic Guitar","Electric Guitar","Voice","Drums","Bass Guitar","Violin","Ukulele"];
   const REPS_TARGETS = [10, 25, 100, 250, 1000, "N/A"];
+  const BIRTHDAY_SOON_DAYS = 14; // how far out a birthday counts as "coming up" on cards and the To Do page
+  const TODO_SNOOZE_DAYS = 3; // checking/dismissing a To Do item hides it this many days
   const DEFAULT_EMAIL_SUBJECT_TEMPLATE = "Lesson Report ({{date}}).";
   const DEFAULT_EMAIL_BODY_TEMPLATE =
 `Hey {{firstName}}!
@@ -672,7 +721,11 @@ peter@worshipartskalamazoo.com`;
     if(!Array.isArray(s.setAside)) s.setAside = [];
     if(!Array.isArray(s.practiceReports)) s.practiceReports = [];
     if(!Array.isArray(s.prayerRequests)) s.prayerRequests = [];
+    if(!Array.isArray(s.specialRequests)) s.specialRequests = [];
     if(s.linkedGroupId === undefined) s.linkedGroupId = null;
+    if(s.todoSnoozeBadPractice === undefined) s.todoSnoozeBadPractice = null;
+    if(s.todoSnoozeMissingPhoto === undefined) s.todoSnoozeMissingPhoto = null;
+    if(s.todoSnoozeBirthday === undefined) s.todoSnoozeBirthday = null;
     return s;
   }
 
@@ -936,9 +989,11 @@ peter@worshipartskalamazoo.com`;
     currentView = name;
     document.getElementById("view-dashboard").classList.toggle("active", name === "dashboard");
     document.getElementById("view-prayer").classList.toggle("active", name === "prayer");
+    document.getElementById("view-todo").classList.toggle("active", name === "todo");
     document.getElementById("view-admin").classList.toggle("active", name === "admin");
     document.getElementById("tabDashboard").classList.toggle("active", name === "dashboard");
     document.getElementById("tabPrayer").classList.toggle("active", name === "prayer");
+    document.getElementById("tabTodo").classList.toggle("active", name === "todo");
     document.getElementById("tabAdmin").classList.toggle("active", name === "admin");
     renderCurrentView();
   }
@@ -946,11 +1001,13 @@ peter@worshipartskalamazoo.com`;
   function renderCurrentView(){
     if(currentView === "dashboard") renderDashboard();
     else if(currentView === "prayer") renderPrayerPage();
+    else if(currentView === "todo") renderTodoPage();
     else if(currentView === "admin") renderAdmin();
   }
 
   document.getElementById("tabDashboard").addEventListener("click", () => showView("dashboard"));
   document.getElementById("tabPrayer").addEventListener("click", () => showView("prayer"));
+  document.getElementById("tabTodo").addEventListener("click", () => showView("todo"));
   document.getElementById("tabAdmin").addEventListener("click", () => showView("admin"));
 
   /* ---------------------------------------------------------------------
@@ -980,7 +1037,7 @@ peter@worshipartskalamazoo.com`;
     card.draggable = true;
     card.dataset.studentId = student.id;
     const bdayDays = daysUntilBirthday(student.birthday);
-    const bdayBadge = (bdayDays !== null && bdayDays <= 14)
+    const bdayBadge = (bdayDays !== null && bdayDays <= BIRTHDAY_SOON_DAYS)
       ? `<div class="bday-badge">${bdayDays === 0 ? "BIRTHDAY TODAY!" : `BIRTHDAY IN ${bdayDays}D`}</div>`
       : "";
     card.innerHTML = `
@@ -1116,6 +1173,152 @@ peter@worshipartskalamazoo.com`;
     });
   }
 
+  /* ---------------------------------------------------------------------
+     TO DO PAGE — four categories, most to least important: students whose
+     two most recent practice reports were both bad, open special requests,
+     missing profile pictures, and upcoming birthdays. Checking or dismissing
+     an item snoozes it (that exact item) for TODO_SNOOZE_DAYS days.
+     --------------------------------------------------------------------- */
+  function isSnoozed(untilISO){
+    return !!untilISO && untilISO >= toLocalISODate(new Date());
+  }
+
+  function snoozeUntilISO(){
+    const d = new Date();
+    d.setDate(d.getDate() + TODO_SNOOZE_DAYS);
+    return toLocalISODate(d);
+  }
+
+  function buildBadPracticeTodoSection(){
+    const items = [];
+    data.students.forEach(student => {
+      if(isSnoozed(student.todoSnoozeBadPractice)) return;
+      const sorted = student.practiceReports.slice().sort((a, b) => b.weekStart.localeCompare(a.weekStart));
+      if(sorted.length < 2) return;
+      const bothBad = sorted.slice(0, 2).every(r => r.level <= 2);
+      if(!bothBad) return;
+      items.push({
+        title: `${student.name || "Unnamed"} — ${student.instrument || "No instrument set"}`,
+        sub: "Reported low practice two weeks in a row",
+        studentId: student.id,
+        onResolve: () => { student.todoSnoozeBadPractice = snoozeUntilISO(); saveData(); renderTodoPage(); },
+      });
+    });
+    return { title: "LOW PRACTICE REPORTS", items };
+  }
+
+  function buildSpecialRequestsTodoSection(){
+    const items = [];
+    const seenGroups = new Set();
+    data.students.forEach(student => {
+      const groupKey = student.linkedGroupId || student.id;
+      if(seenGroups.has(groupKey)) return;
+      seenGroups.add(groupKey);
+      student.specialRequests.forEach(req => {
+        if(isSnoozed(req.todoSnoozeUntil)) return;
+        items.push({
+          title: `${student.name || "Unnamed"} — ${req.text}`,
+          sub: formatDateHuman(req.date),
+          studentId: student.id,
+          onResolve: () => { req.todoSnoozeUntil = snoozeUntilISO(); syncLinkedFields(student); saveData(); renderTodoPage(); },
+        });
+      });
+    });
+    return { title: "SPECIAL REQUESTS", items };
+  }
+
+  function buildMissingPhotoTodoSection(){
+    const items = [];
+    const seenGroups = new Set();
+    data.students.forEach(student => {
+      const groupKey = student.linkedGroupId || student.id;
+      if(seenGroups.has(groupKey)) return;
+      seenGroups.add(groupKey);
+      if(student.photoFile || isSnoozed(student.todoSnoozeMissingPhoto)) return;
+      items.push({
+        title: `${student.name || "Unnamed"}`,
+        sub: "No profile picture set",
+        studentId: student.id,
+        onResolve: () => {
+          const until = snoozeUntilISO();
+          getLinkedStudents(student).forEach(s => { s.todoSnoozeMissingPhoto = until; });
+          saveData();
+          renderTodoPage();
+        },
+      });
+    });
+    return { title: "MISSING PROFILE PICTURES", items };
+  }
+
+  function buildBirthdayTodoSection(){
+    const items = [];
+    const seenGroups = new Set();
+    data.students.forEach(student => {
+      const groupKey = student.linkedGroupId || student.id;
+      if(seenGroups.has(groupKey)) return;
+      seenGroups.add(groupKey);
+      const bdayDays = daysUntilBirthday(student.birthday);
+      if(bdayDays === null || bdayDays > BIRTHDAY_SOON_DAYS || isSnoozed(student.todoSnoozeBirthday)) return;
+      items.push({
+        title: `${student.name || "Unnamed"}`,
+        sub: bdayDays === 0 ? "Birthday today!" : `Birthday in ${bdayDays} day${bdayDays === 1 ? "" : "s"}`,
+        studentId: student.id,
+        onResolve: () => {
+          const until = snoozeUntilISO();
+          getLinkedStudents(student).forEach(s => { s.todoSnoozeBirthday = until; });
+          saveData();
+          renderTodoPage();
+        },
+      });
+    });
+    return { title: "UPCOMING BIRTHDAYS", items };
+  }
+
+  function buildTodoRow(item){
+    const row = document.createElement("div");
+    row.className = "todo-row";
+    row.innerHTML = `
+      <div class="todo-main">
+        <div class="todo-title">${escapeHtml(item.title)}</div>
+        <div class="todo-sub">${escapeHtml(item.sub)}</div>
+      </div>
+      <div class="todo-actions">
+        <button class="todo-check-btn" title="Mark handled">✓</button>
+        <button class="todo-x-btn" title="Dismiss">✕</button>
+      </div>
+    `;
+    row.addEventListener("click", () => openBio(item.studentId, "todo"));
+    row.querySelector(".todo-check-btn").addEventListener("click", (e) => { e.stopPropagation(); item.onResolve(); });
+    row.querySelector(".todo-x-btn").addEventListener("click", (e) => { e.stopPropagation(); item.onResolve(); });
+    return row;
+  }
+
+  function renderTodoPage(){
+    const container = document.getElementById("todoList");
+    container.innerHTML = "";
+
+    const sections = [
+      buildBadPracticeTodoSection(),
+      buildSpecialRequestsTodoSection(),
+      buildMissingPhotoTodoSection(),
+      buildBirthdayTodoSection(),
+    ];
+
+    if(sections.every(s => s.items.length === 0)){
+      container.innerHTML = `<div class="todo-empty" style="margin-top:20px;">Nothing on your to-do list right now.</div>`;
+      return;
+    }
+
+    sections.forEach(section => {
+      if(section.items.length === 0) return;
+      const wrap = document.createElement("div");
+      wrap.className = "todo-section";
+      wrap.innerHTML = `<h2>${escapeHtml(section.title)}</h2>`;
+      section.items.forEach(item => wrap.appendChild(buildTodoRow(item)));
+      container.appendChild(wrap);
+    });
+  }
+
   function escapeHtml(str){
     return String(str || "")
       .replace(/&/g, "&amp;")
@@ -1174,6 +1377,7 @@ peter@worshipartskalamazoo.com`;
   }
 
   function renderBioInfo(student){
+    document.getElementById("bioInstrumentDisplay").textContent = student.instrument || "—";
     document.getElementById("bioInfoInstrument").textContent = student.instrument || "—";
     const age = calculateAge(student.birthday);
     document.getElementById("bioInfoAge").textContent = age !== null ? age : "—";
@@ -1313,6 +1517,7 @@ peter@worshipartskalamazoo.com`;
         s.birthday = student.birthday;
         s.emails = student.emails.slice();
         s.prayerRequests = student.prayerRequests.map(r => ({ ...r }));
+        s.specialRequests = student.specialRequests.map(r => ({ ...r }));
       }
     });
   }
@@ -1348,6 +1553,7 @@ peter@worshipartskalamazoo.com`;
       birthday: student.birthday,
       emails: student.emails.slice(),
       prayerRequests: student.prayerRequests.map(r => ({ ...r })),
+      specialRequests: student.specialRequests.map(r => ({ ...r })),
     });
     data.students.push(linked);
     saveData();
@@ -1500,6 +1706,74 @@ peter@worshipartskalamazoo.com`;
   });
 
   /* ---------------------------------------------------------------------
+     BIO: SPECIAL REQUESTS — same pattern as prayer requests, but with no
+     aggregated page of its own (it only surfaces on the To Do page).
+     --------------------------------------------------------------------- */
+  function renderSpecialList(student){
+    const list = document.getElementById("bioSpecialList");
+    list.innerHTML = "";
+    if(student.specialRequests.length === 0){
+      list.innerHTML = `<div class="assign-empty">No special requests yet.</div>`;
+      return;
+    }
+    const sorted = student.specialRequests.slice().sort((a, b) => b.date.localeCompare(a.date));
+    sorted.forEach(req => {
+      const row = document.createElement("div");
+      row.className = "prayer-row";
+      row.innerHTML = `
+        <div class="prayer-main">
+          <div class="prayer-text">${escapeHtml(req.text)}</div>
+          <div class="prayer-date">${formatDateHuman(req.date)}</div>
+        </div>
+        <button class="prayer-edit-btn" title="Edit">✎</button>
+        <button class="roster-del-btn" title="Remove">×</button>
+      `;
+      row.addEventListener("click", () => {
+        req.date = toLocalISODate(new Date());
+        syncLinkedFields(student);
+        saveData();
+        renderSpecialList(student);
+      });
+      row.querySelector(".prayer-edit-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const next = prompt("Edit special request:", req.text);
+        if(next === null) return;
+        const trimmed = next.trim();
+        if(!trimmed) return;
+        req.text = trimmed;
+        syncLinkedFields(student);
+        saveData();
+        renderSpecialList(student);
+      });
+      row.querySelector(".roster-del-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if(!confirm("Remove this special request?")) return;
+        student.specialRequests = student.specialRequests.filter(r => r.id !== req.id);
+        syncLinkedFields(student);
+        saveData();
+        renderSpecialList(student);
+      });
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById("bioSpecialAddBtn").addEventListener("click", () => {
+    const student = currentBioStudent();
+    if(!student) return;
+    const input = document.getElementById("bioSpecialNew");
+    const value = input.value.trim();
+    if(!value) return;
+    student.specialRequests.push({ id: uid(), text: value, date: toLocalISODate(new Date()), todoSnoozeUntil: null });
+    syncLinkedFields(student);
+    saveData();
+    input.value = "";
+    renderSpecialList(student);
+  });
+  document.getElementById("bioSpecialNew").addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){ e.preventDefault(); document.getElementById("bioSpecialAddBtn").click(); }
+  });
+
+  /* ---------------------------------------------------------------------
      BIO: EXERCISES / SONGS / REPERTOIRE / SET ASIDE
      Each list holds self-contained instances: { id, title, instrument,
      targetReps, currentReps }. "New" also saves a reusable copy in
@@ -1508,6 +1782,7 @@ peter@worshipartskalamazoo.com`;
   function renderBioLists(student){
     if(!student) return;
     renderPrayerList(student);
+    renderSpecialList(student);
     renderAssignSection("bioExerciseList", student.exercises, "exercise");
     renderAssignSection("bioSongList", student.songsWorking, "song");
     renderAssignSection("bioRepertoireList", student.repertoire, "repertoire");
