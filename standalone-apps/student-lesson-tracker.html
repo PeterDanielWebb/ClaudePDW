@@ -107,7 +107,7 @@
   .avatar.lg{ width:312px; height:442px; border-width:3px; cursor:pointer; border-radius:14px; flex-direction:column; gap:6px; }
   .avatar.lg .initials{ font-size:48px; }
   .avatar.lg .add-hint{ font-size:9.5px; color: var(--muted); letter-spacing:1px; text-align:center; line-height:1.6; }
-  .avatar.dash{ width:156px; height:156px; border-width:3px; }
+  .avatar.dash{ width:156px; height:156px; border-width:3px; border-radius:10px; }
   .avatar.dash .initials{ font-size:40px; }
 
   .student-card .s-name{ font-size:11.5px; text-align:center; color: var(--text); letter-spacing:0.5px; line-height:1.3; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -334,6 +334,7 @@
   .modal-btn:hover{ background: var(--good); color:#04060a; box-shadow:0 0 10px var(--good); }
   .modal-btn.secondary{ border-color: var(--cyan); color: var(--cyan); }
   .modal-btn.secondary:hover{ background: var(--cyan); color:#04060a; box-shadow:0 0 10px var(--cyan); }
+  .modal-box.modal-wide{ max-width:640px; }
 
   .reps-btn-group{ display:flex; gap:6px; flex-wrap:wrap; }
   .reps-btn{
@@ -406,15 +407,16 @@
   .assign-add-btn.lib:hover{ background: var(--gold); color:#04060a; box-shadow:0 0 10px var(--gold); }
 
   /* ===== PRACTICE REPORT MODAL ===== */
-  .face-grid{ display:flex; gap:7px; flex-wrap:wrap; justify-content:center; }
-  .face-btn{
-    display:flex; flex-direction:column; align-items:center; gap:4px; width:58px;
-    background:#050a10; border:2px solid var(--line); border-radius:8px; padding:8px 4px;
+  .face-strip-list{ display:flex; flex-direction:column; gap:9px; }
+  .face-strip{
+    display:flex; align-items:center; gap:16px; width:100%; text-align:left;
+    background:#050a10; border:2px solid var(--line); border-radius:8px; padding:10px 16px;
     cursor:pointer; transition: all .15s;
   }
-  .face-btn .emoji{ font-size:22px; line-height:1; }
-  .face-btn .lvl{ font-size:9px; font-weight:700; font-family:'Orbitron',sans-serif; }
-  .face-btn.selected{ box-shadow: 0 0 12px currentColor; }
+  .face-strip:hover{ background: rgba(0,255,242,0.05); }
+  .face-strip .face-icon{ width:46px; height:46px; flex-shrink:0; }
+  .face-strip .face-text{ flex:1; font-size:12px; letter-spacing:0.3px; }
+  .face-strip.selected{ box-shadow: 0 0 14px -4px currentColor, inset 0 0 14px -6px currentColor; }
   .excuse-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
   .excuse-chip{
     background:#050a10; border:1px solid var(--line); color: var(--muted);
@@ -492,6 +494,14 @@
         <input type="text" id="adminDayNew" placeholder="NEW DAY / LABEL">
         <button id="adminDayAddBtn">+ ADD</button>
       </div>
+    </div>
+    <div class="admin-section">
+      <h2>EMAIL REPORT TEMPLATE</h2>
+      <div class="bio-field-label">SUBJECT &nbsp;(TOKEN: {{date}})</div>
+      <input type="text" class="admin-field" id="adminEmailSubject" style="text-transform:none; width:100%; margin-bottom:16px;">
+      <div class="bio-field-label">BODY &nbsp;(TOKENS: {{firstName}} {{practiceReportSection}} {{exercisesSection}} {{songsSection}} {{repertoireSection}})</div>
+      <textarea class="admin-field" id="adminEmailBodyTemplate" rows="16" style="text-transform:none; width:100%; resize:vertical; margin-bottom:12px;"></textarea>
+      <button class="bio-delete-btn" id="adminEmailTemplateResetBtn" style="margin-top:0;">RESET TEMPLATE TO DEFAULT</button>
     </div>
   </div>
 
@@ -592,6 +602,18 @@
   const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
   const DEFAULT_INSTRUMENTS = ["Keyboard / Piano","Acoustic Guitar","Electric Guitar","Voice","Drums","Bass Guitar","Violin","Ukulele"];
   const REPS_TARGETS = [10, 25, 100, 250, 1000, "N/A"];
+  const DEFAULT_EMAIL_SUBJECT_TEMPLATE = "Lesson Report ({{date}}).";
+  const DEFAULT_EMAIL_BODY_TEMPLATE =
+`Hey {{firstName}}!
+
+{{practiceReportSection}}Here's what we're working on this week:
+
+{{exercisesSection}}{{songsSection}}{{repertoireSection}}Thanks for the joy of being your teacher!
+
+Grace and peace,
+Peter Webb
+269-569-4175
+peter@worshipartskalamazoo.com`;
   // Index matches the practice level (1-7); index 0 is unused so PRACTICE_LEVELS[level] works directly.
   const PRACTICE_LEVELS = [
     null,
@@ -633,11 +655,16 @@
         if(!Array.isArray(parsed.library)) parsed.library = [];
         if(!Array.isArray(parsed.excuseBank)) parsed.excuseBank = [];
         if(!Array.isArray(parsed.students)) parsed.students = [];
+        if(typeof parsed.emailSubjectTemplate !== "string") parsed.emailSubjectTemplate = DEFAULT_EMAIL_SUBJECT_TEMPLATE;
+        if(typeof parsed.emailBodyTemplate !== "string") parsed.emailBodyTemplate = DEFAULT_EMAIL_BODY_TEMPLATE;
         parsed.students.forEach(ensureStudentDefaults);
         return parsed;
       }
     }catch(err){ console.error("Could not load saved roster:", err); }
-    return { students: [], instrumentOptions: DEFAULT_INSTRUMENTS.slice(), dayOptions: DAY_NAMES.slice(), library: [], excuseBank: [] };
+    return {
+      students: [], instrumentOptions: DEFAULT_INSTRUMENTS.slice(), dayOptions: DAY_NAMES.slice(), library: [], excuseBank: [],
+      emailSubjectTemplate: DEFAULT_EMAIL_SUBJECT_TEMPLATE, emailBodyTemplate: DEFAULT_EMAIL_BODY_TEMPLATE,
+    };
   }
   let data = loadData();
 
@@ -984,13 +1011,17 @@
   /* ---------------------------------------------------------------------
      MODAL — one reusable overlay, content injected per use.
      --------------------------------------------------------------------- */
-  function openModal(html){
-    document.getElementById("modalBox").innerHTML = html;
+  function openModal(html, extraClass){
+    const box = document.getElementById("modalBox");
+    box.className = "modal-box" + (extraClass ? " " + extraClass : "");
+    box.innerHTML = html;
     document.getElementById("modalBackdrop").style.display = "flex";
   }
   function closeModal(){
     document.getElementById("modalBackdrop").style.display = "none";
-    document.getElementById("modalBox").innerHTML = "";
+    const box = document.getElementById("modalBox");
+    box.className = "modal-box";
+    box.innerHTML = "";
   }
   document.getElementById("modalBackdrop").addEventListener("click", (e) => {
     if(e.target.id === "modalBackdrop") closeModal();
@@ -1476,101 +1507,47 @@
   document.getElementById("bioSongLibBtn").addEventListener("click", () => openLibraryModal("song", "songsWorking"));
 
   /* ---------------------------------------------------------------------
-     BIO: EMAIL REPORT (mailto)
+     BIO: EMAIL REPORT (mailto) — subject/body are editable templates
+     (see data.emailSubjectTemplate / data.emailBodyTemplate, edited in Admin).
      --------------------------------------------------------------------- */
   function buildLessonReportEmail(student){
     const firstName = (student.name || "").trim().split(/\s+/)[0] || "there";
-    const subject = `Lesson Report (${new Date().toLocaleDateString("en-US")}).`;
+    const subject = data.emailSubjectTemplate.replace(/\{\{date\}\}/g, new Date().toLocaleDateString("en-US"));
 
     const sortedReports = student.practiceReports.slice().sort((a, b) => a.weekStart.localeCompare(b.weekStart));
     const latest = sortedReports[sortedReports.length - 1] || null;
 
-    let body = `Hey ${firstName}!\n\n`;
-
+    let practiceReportSection = "";
     if(latest){
       const levelInfo = PRACTICE_LEVELS[latest.level];
-      body += `You reported this level of practice this past week: \n${levelInfo ? levelInfo.label : ""}\n`;
+      practiceReportSection = `You reported this level of practice this past week: \n${levelInfo ? levelInfo.label : ""}\n`;
       if(latest.excuse && latest.excuse.trim()){
-        body += `And said, "${latest.excuse.trim()}"\n`;
+        practiceReportSection += `And said, "${latest.excuse.trim()}"\n`;
       }
-      body += `\n`;
+      practiceReportSection += `\n`;
     }
 
-    body += `Here's what we're working on this week:\n\n`;
-
+    let exercisesSection = "";
     if(student.exercises.length){
-      body += `Exercises \n`;
-      student.exercises.forEach(item => { body += `${item.title}\n`; });
-      body += `\n`;
+      exercisesSection = `Exercises \n` + student.exercises.map(item => item.title).join("\n") + `\n\n`;
     }
+    let songsSection = "";
     if(student.songsWorking.length){
-      body += `Songs \n`;
-      student.songsWorking.forEach(item => { body += `${item.title}\n`; });
-      body += `\n`;
+      songsSection = `Songs \n` + student.songsWorking.map(item => item.title).join("\n") + `\n\n`;
     }
+    let repertoireSection = "";
     if(student.repertoire.length){
-      body += `Here's our finished repertoire:\n`;
-      student.repertoire.forEach(item => { body += `${item.title}\n`; });
-      body += `\n`;
+      repertoireSection = `Here's our finished repertoire:\n` + student.repertoire.map(item => item.title).join("\n") + `\n\n`;
     }
 
-    body += `Thanks for the joy of being your teacher!\n\nGrace and peace, \nPeter Webb\n269-569-4175\npeter@worshipartskalamazoo.com`;
+    const body = data.emailBodyTemplate
+      .replace(/\{\{firstName\}\}/g, firstName)
+      .replace(/\{\{practiceReportSection\}\}/g, practiceReportSection)
+      .replace(/\{\{exercisesSection\}\}/g, exercisesSection)
+      .replace(/\{\{songsSection\}\}/g, songsSection)
+      .replace(/\{\{repertoireSection\}\}/g, repertoireSection);
 
     return { subject, body };
-  }
-
-  // Clipboard API needs a secure-ish context and can be flaky from a local file —
-  // fall back to the old hidden-textarea + execCommand trick if it rejects.
-  async function copyTextToClipboard(text){
-    try{
-      await navigator.clipboard.writeText(text);
-      return true;
-    }catch(err){
-      try{
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.left = "-9999px";
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand("copy");
-        document.body.removeChild(ta);
-        return ok;
-      }catch(err2){
-        return false;
-      }
-    }
-  }
-
-  function openEmailPreviewModal(student){
-    const { subject, body } = buildLessonReportEmail(student);
-    const mailto = `mailto:${student.emails.join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-    openModal(`
-      <button class="modal-close-btn" id="modalCloseBtn">×</button>
-      <h3>LESSON REPORT EMAIL</h3>
-      <div class="modal-field-label">TO</div>
-      <div class="modal-input" style="text-transform:none; cursor:default;">${escapeHtml(student.emails.join(", "))}</div>
-      <div class="modal-field-label">SUBJECT</div>
-      <div class="modal-input" style="text-transform:none; cursor:default;">${escapeHtml(subject)}</div>
-      <div class="modal-field-label">MESSAGE</div>
-      <textarea class="modal-input" id="emailPreviewBody" rows="12" style="text-transform:none; resize:vertical;" readonly>${escapeHtml(body)}</textarea>
-      <div class="modal-actions">
-        <button class="modal-btn" id="emailCopyBtn">📋 COPY TEXT</button>
-        <button class="modal-btn secondary" id="emailOpenBtn">✉ OPEN IN MAIL APP</button>
-      </div>
-    `);
-
-    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
-    document.getElementById("emailOpenBtn").addEventListener("click", () => {
-      window.location.href = mailto;
-    });
-    document.getElementById("emailCopyBtn").addEventListener("click", async () => {
-      const ok = await copyTextToClipboard(`Subject: ${subject}\n\n${body}`);
-      const btn = document.getElementById("emailCopyBtn");
-      btn.textContent = ok ? "✓ COPIED" : "COULD NOT COPY";
-      setTimeout(() => { btn.textContent = "📋 COPY TEXT"; }, 1800);
-    });
   }
 
   document.getElementById("bioEmailBtn").addEventListener("click", () => {
@@ -1580,7 +1557,9 @@
       alert("Add at least one email address first.");
       return;
     }
-    openEmailPreviewModal(student);
+    const { subject, body } = buildLessonReportEmail(student);
+    const mailto = `mailto:${student.emails.join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailto;
   });
 
   /* ---------------------------------------------------------------------
@@ -1617,6 +1596,22 @@
     });
   }
 
+  // Simple neon smiley: circle outline, two dot eyes, a mouth curve that goes
+  // from a frown (sad/grey levels) through a flat line at level 3 to a big
+  // smile (happy/blue levels).
+  function buildFaceSVG(level, color){
+    const curve = (level - 3) * 6;
+    const mouthY = 66;
+    return `
+      <svg viewBox="0 0 100 100" class="face-icon">
+        <circle cx="50" cy="50" r="45" fill="none" stroke="${color}" stroke-width="5"></circle>
+        <circle cx="35" cy="40" r="5" fill="${color}"></circle>
+        <circle cx="65" cy="40" r="5" fill="${color}"></circle>
+        <path d="M 30 ${mouthY} Q 50 ${mouthY + curve} 70 ${mouthY}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"></path>
+      </svg>
+    `;
+  }
+
   function openPracticeReportModal(){
     const student = currentBioStudent();
     if(!student) return;
@@ -1624,10 +1619,10 @@
     const existing = student.practiceReports.find(r => r.weekStart === weekStart);
     let selectedLevel = existing ? existing.level : null;
 
-    const facesHtml = PRACTICE_LEVELS.slice(1).map(info => `
-      <button type="button" class="face-btn${info.level === selectedLevel ? " selected" : ""}" data-level="${info.level}" style="color:${info.color}; border-color:${info.level === selectedLevel ? info.color : "var(--line)"};">
-        <span class="emoji">${info.emoji}</span>
-        <span class="lvl">${info.level}</span>
+    const facesHtml = PRACTICE_LEVELS.slice(1).slice().reverse().map(info => `
+      <button type="button" class="face-strip${info.level === selectedLevel ? " selected" : ""}" data-level="${info.level}" style="color:${info.color}; border-color:${info.level === selectedLevel ? info.color : "var(--line)"};">
+        ${buildFaceSVG(info.level, info.color)}
+        <div class="face-text">${escapeHtml(info.label)}</div>
       </button>
     `).join("");
 
@@ -1638,7 +1633,7 @@
     openModal(`
       <button class="modal-close-btn" id="modalCloseBtn">×</button>
       <h3>PRACTICE REPORT — WEEK OF ${formatDateHuman(weekStart)}</h3>
-      <div class="face-grid" id="faceGrid">${facesHtml}</div>
+      <div class="face-strip-list" id="faceGrid">${facesHtml}</div>
       <div class="modal-field-label">EXCUSE (OPTIONAL)</div>
       <textarea class="modal-input" id="practiceExcuseInput" rows="2" style="resize:vertical; text-transform:none;">${escapeHtml(existing ? existing.excuse || "" : "")}</textarea>
       ${excuseChipsHtml ? `<div class="excuse-chips">${excuseChipsHtml}</div>` : ""}
@@ -1646,14 +1641,14 @@
       <div class="modal-actions">
         <button class="modal-btn" id="practiceSubmitBtn">SUBMIT REPORT</button>
       </div>
-    `);
+    `, "modal-wide");
 
     document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
 
-    document.querySelectorAll("#faceGrid .face-btn").forEach(btn => {
+    document.querySelectorAll("#faceGrid .face-strip").forEach(btn => {
       btn.addEventListener("click", () => {
         selectedLevel = Number(btn.dataset.level);
-        document.querySelectorAll("#faceGrid .face-btn").forEach(b => {
+        document.querySelectorAll("#faceGrid .face-strip").forEach(b => {
           const lvl = Number(b.dataset.level);
           const info = PRACTICE_LEVELS[lvl];
           b.classList.toggle("selected", lvl === selectedLevel);
@@ -1694,6 +1689,8 @@
   function renderAdmin(){
     renderAdminInstruments();
     renderAdminDays();
+    document.getElementById("adminEmailSubject").value = data.emailSubjectTemplate;
+    document.getElementById("adminEmailBodyTemplate").value = data.emailBodyTemplate;
   }
 
   function renderAdminInstruments(){
@@ -1806,6 +1803,22 @@
   });
   document.getElementById("adminDayNew").addEventListener("keydown", (e) => {
     if(e.key === "Enter"){ e.preventDefault(); document.getElementById("adminDayAddBtn").click(); }
+  });
+
+  document.getElementById("adminEmailSubject").addEventListener("change", (e) => {
+    data.emailSubjectTemplate = e.target.value;
+    saveData();
+  });
+  document.getElementById("adminEmailBodyTemplate").addEventListener("change", (e) => {
+    data.emailBodyTemplate = e.target.value;
+    saveData();
+  });
+  document.getElementById("adminEmailTemplateResetBtn").addEventListener("click", () => {
+    if(!confirm("Reset the email subject and body template to the defaults? This cannot be undone.")) return;
+    data.emailSubjectTemplate = DEFAULT_EMAIL_SUBJECT_TEMPLATE;
+    data.emailBodyTemplate = DEFAULT_EMAIL_BODY_TEMPLATE;
+    saveData();
+    renderAdmin();
   });
 
   /* ---------------------------------------------------------------------
