@@ -934,6 +934,21 @@ peter@worshipartskalamazoo.com`;
     return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
 
+  // Parses a pasted date like "10/24/2026", "10-24-2026", or "2026-10-24" into the
+  // "YYYY-MM-DD" format <input type="date"> needs. Returns null if unrecognized.
+  function parsePastedDate(text){
+    const trimmed = (text || "").trim();
+    let m = trimmed.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if(m){
+      const month = Number(m[1]), day = Number(m[2]), year = m[3];
+      if(month < 1 || month > 12 || day < 1 || day > 31) return null;
+      return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+    }
+    m = trimmed.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if(m) return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+    return null;
+  }
+
   /* ---------------------------------------------------------------------
      PHOTO FOLDER — File System Access API, handle persisted in IndexedDB.
      Images are never embedded in the app's own storage — only a filename
@@ -1965,6 +1980,13 @@ peter@worshipartskalamazoo.com`;
       student.day = e.target.value;
       saveData();
       renderBioInfo(student);
+    });
+    document.getElementById("editBirthdayInput").addEventListener("paste", (e) => {
+      const parsed = parsePastedDate((e.clipboardData || window.clipboardData).getData("text"));
+      if(!parsed) return;
+      e.preventDefault();
+      e.target.value = parsed;
+      e.target.dispatchEvent(new Event("change", { bubbles: true }));
     });
     document.getElementById("editBirthdayInput").addEventListener("change", (e) => {
       student.birthday = e.target.value;
