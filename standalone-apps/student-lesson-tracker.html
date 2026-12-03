@@ -2585,9 +2585,9 @@ peter@worshipartskalamazoo.com`;
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
         <div class="assign-reps-target">/ ${escapeHtml(String(item.targetReps))}</div>
         <div class="assign-reps-btns">
-          <button type="button" class="reps-inc-btn" data-inc="1">+1</button>
-          <button type="button" class="reps-inc-btn" data-inc="10">+10</button>
-          <button type="button" class="reps-inc-btn" data-inc="100">+100</button>
+          <button type="button" class="reps-inc-btn" data-inc="1" title="Hold Shift to subtract">+1</button>
+          <button type="button" class="reps-inc-btn" data-inc="10" title="Hold Shift to subtract">+10</button>
+          <button type="button" class="reps-inc-btn" data-inc="100" title="Hold Shift to subtract">+100</button>
         </div>
       </div>`}
       <div class="assign-goal-row">
@@ -2602,8 +2602,9 @@ peter@worshipartskalamazoo.com`;
       // every list on the page — this is the button clicked most rapidly
       // and repeatedly (practicing live with a student), so it matters most.
       row.querySelectorAll(".reps-inc-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          item.currentReps += Number(btn.dataset.inc);
+        btn.addEventListener("click", (e) => {
+          const delta = Number(btn.dataset.inc) * (e.shiftKey ? -1 : 1);
+          item.currentReps = Math.max(0, item.currentReps + delta);
           saveData();
           const newPct = Math.min(100, Math.round((item.currentReps / item.targetReps) * 100));
           row.querySelector(".assign-reps-count").textContent = item.currentReps;
