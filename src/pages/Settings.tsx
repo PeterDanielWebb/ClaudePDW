@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
+import { downloadAllDataZip } from '../lib/exportZip'
 import type { Settings } from '../lib/types'
 import { ErrorBox, Field, Loading, PageHeader } from '../components/ui'
 
@@ -7,6 +8,19 @@ export default function SettingsPage() {
   const [s, setS] = useState<Settings | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
+  const [exporting, setExporting] = useState(false)
+
+  const exportZip = async () => {
+    setExporting(true)
+    setError(null)
+    try {
+      await downloadAllDataZip()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setExporting(false)
+    }
+  }
 
   useEffect(() => {
     supabase.from('settings').select('*').single().then(({ data, error }) => {
@@ -30,7 +44,11 @@ export default function SettingsPage() {
   if (!s) return <><ErrorBox error={error} /><Loading /></>
   return (
     <div className="max-w-xl">
-      <PageHeader title="Settings" />
+      <PageHeader title="Settings" actions={
+        <button className="btn-secondary" onClick={exportZip} disabled={exporting}>
+          {exporting ? 'Preparing ZIP…' : 'Download all content (ZIP)'}
+        </button>
+      } />
       <ErrorBox error={error} />
       <form onSubmit={save} className="card space-y-4">
         <Field label="School name"><input className="input" value={s.school_name} onChange={(e) => setS({ ...s, school_name: e.target.value })} /></Field>
