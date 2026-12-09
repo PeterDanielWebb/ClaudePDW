@@ -36,6 +36,26 @@ function showScreen(id) {
   hideOnboardArrow();
 }
 
+function confirmDialog(message) {
+  return new Promise((resolve) => {
+    const overlay = $('#confirm-overlay');
+    $('#confirm-message').textContent = message;
+    const yesBtn = $('#confirm-yes-btn');
+    const noBtn = $('#confirm-no-btn');
+    const cleanup = (result) => {
+      overlay.classList.remove('active');
+      yesBtn.removeEventListener('click', onYes);
+      noBtn.removeEventListener('click', onNo);
+      resolve(result);
+    };
+    const onYes = () => cleanup(true);
+    const onNo = () => cleanup(false);
+    yesBtn.addEventListener('click', onYes);
+    noBtn.addEventListener('click', onNo);
+    overlay.classList.add('active');
+  });
+}
+
 function showToast(msg, duration = 2200) {
   const t = $('#toast');
   t.textContent = msg;
@@ -117,14 +137,26 @@ function renderPlayersScreen() {
   addTile.textContent = '+';
   addTile.title = 'Add a new player';
   addTile.addEventListener('click', () => {
-    const name = prompt('New player name:');
-    if (name && name.trim()) {
-      const p = newPlayer(state, name.trim());
+    addTile.classList.remove('add-new');
+    addTile.textContent = '';
+    addTile.innerHTML = `
+      <input type="text" class="pixel-input" id="new-player-input" placeholder="Name" style="width:100%;margin-bottom:8px;" maxlength="24">
+      <button class="pixel-btn small primary" id="new-player-confirm" style="width:100%;">Add</button>
+    `;
+    const input = addTile.querySelector('#new-player-input');
+    const confirmAdd = () => {
+      const name = input.value.trim();
+      if (!name) { input.focus(); return; }
+      const p = newPlayer(state, name);
       markDirty();
       renderPlayersScreen();
       selectPlayer(p.id, true);
-    }
-  });
+    };
+    addTile.querySelector('#new-player-confirm').addEventListener('click', (e) => { e.stopPropagation(); confirmAdd(); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmAdd(); });
+    input.addEventListener('click', (e) => e.stopPropagation());
+    input.focus();
+  }, { once: true });
   grid.appendChild(addTile);
 }
 
@@ -638,7 +670,7 @@ async function loadSelectedBackup() {
   const sel = $('#backup-select');
   const path = sel.value;
   if (!path) return;
-  if (!confirm('Load this backup? This will replace all current data.')) return;
+  if (!await confirmDialog('Load this backup? This will replace all current data.')) return;
   const loaded = await readBackupFile(path);
   if (loaded) {
     state = loaded;
@@ -651,11 +683,11 @@ async function loadSelectedBackup() {
   }
 }
 
-function loadBackupFromFile() {
+async function loadBackupFromFile() {
   const input = $('#backup-file-input');
   const file = input.files && input.files[0];
   if (!file) { showToast('Choose a .txt backup file first.'); return; }
-  if (!confirm('Load this backup? This will replace all current data.')) return;
+  if (!await confirmDialog('Load this backup? This will replace all current data.')) return;
   const reader = new FileReader();
   reader.onload = async () => {
     try {
